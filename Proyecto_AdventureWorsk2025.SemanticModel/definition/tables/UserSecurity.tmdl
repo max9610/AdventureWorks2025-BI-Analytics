@@ -1,0 +1,42 @@
+table UserSecurity
+	isHidden
+	lineageTag: 0f5458a3-6646-46b3-bdc9-66d50ee8570f
+
+	column UserEmail
+		dataType: string
+		isHidden
+		lineageTag: 0e360897-5c8a-4705-b897-bd3fd3897d32
+		summarizeBy: none
+		sourceColumn: UserEmail
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column CountryRegionCode
+		dataType: string
+		isHidden
+		lineageTag: 4a4f1e48-c363-4651-a5ba-a6233988699c
+		summarizeBy: none
+		sourceColumn: CountryRegionCode
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition UserSecurity = m
+		mode: import
+		queryGroup: '02 - Dimension Tables'
+		source =
+				let
+				    Source = Sql.Database(pServer, pDatabase),
+				    BI_UserSecurity = Source{[Schema="BI",Item="UserSecurity"]}[Data]
+				in
+				    BI_UserSecurity
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

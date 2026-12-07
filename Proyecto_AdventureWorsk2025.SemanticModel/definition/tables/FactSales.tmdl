@@ -1,0 +1,224 @@
+/// Sales fact table (SQL Server source, BI.FactSales view): one row per order line (unique SalesOrderDetailID), with order, ship and due dates, quantity, unit price and gross, discount and net amounts.
+table FactSales
+	lineageTag: 6ff6fac9-ccdc-44ff-8a21-3309475f0a5d
+
+	column SalesOrderDetailID
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: e0eeab4e-0938-44c4-ac4f-b8e4769b15aa
+		summarizeBy: count
+		sourceColumn: SalesOrderDetailID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column SalesOrderID
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 12ff0561-8b51-4eb8-99d9-b9580916f485
+		summarizeBy: none
+		sourceColumn: SalesOrderID
+
+		annotation SummarizationSetBy = User
+
+	column OrderDate
+		dataType: dateTime
+		isHidden
+		formatString: mm/dd/yyyy
+		isAvailableInMdx: false
+		lineageTag: bb42fd5e-0d9e-470a-b7d4-89fdc4e116b4
+		summarizeBy: none
+		sourceColumn: OrderDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column DueDate
+		dataType: dateTime
+		isHidden
+		formatString: mm/dd/yyyy
+		isAvailableInMdx: false
+		lineageTag: 69638f79-d1c7-4f18-a527-a2a1bfcdcb84
+		summarizeBy: none
+		sourceColumn: DueDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ShipDate
+		dataType: dateTime
+		isHidden
+		formatString: mm/dd/yyyy
+		isAvailableInMdx: false
+		lineageTag: a174427c-cde5-4d55-adab-8bf32aa59af6
+		summarizeBy: none
+		sourceColumn: ShipDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column CustomerID
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: c5abab2a-24b3-49f8-8df7-b1a50a43e701
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column ProductID
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 3caf1430-7120-4f5d-867b-2c55ff6b1aa6
+		summarizeBy: none
+		sourceColumn: ProductID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column TerritoryID
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 1c9657b5-03db-4475-a066-6f8a2f1c428e
+		summarizeBy: none
+		sourceColumn: TerritoryID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column SalesPersonID
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 2a3974c8-5bb7-45e7-9046-627f0be8c669
+		summarizeBy: none
+		sourceColumn: SalesPersonID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column OnlineOrderFlag
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		isAvailableInMdx: false
+		lineageTag: 2738e574-5c53-438c-bcc8-fa6b4af4c8c6
+		summarizeBy: none
+		sourceColumn: OnlineOrderFlag
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrderQty
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 24eb1697-e61e-44c6-9a55-f9160f16436b
+		summarizeBy: none
+		sourceColumn: OrderQty
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Line unit selling price before discount. GrossSales = OrderQty × UnitPrice.
+	column UnitPrice
+		dataType: decimal
+		formatString: "XDR"#,0.###############;-"XDR"#,0.###############;"XDR"#,0.###############
+		lineageTag: 271bc82f-9446-4810-98eb-8d2b4fa73b7e
+		summarizeBy: none
+		sourceColumn: UnitPrice
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-419"}
+
+	/// Discount on the unit price expressed as a decimal fraction (0 to 0.40). DiscountAmount = GrossSales × UnitPriceDiscount.
+	column UnitPriceDiscount
+		dataType: double
+		lineageTag: 3510aa47-e1ea-4031-8967-0992cc5cb4ac
+		summarizeBy: none
+		sourceColumn: UnitPriceDiscount
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column GrossSales
+		dataType: double
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 6bc8b4ef-70bd-49cb-beec-b2a216d5e80f
+		summarizeBy: none
+		sourceColumn: GrossSales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DiscountAmount
+		dataType: double
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: dac7d67b-c951-43c3-b421-385f34f386a5
+		summarizeBy: none
+		sourceColumn: DiscountAmount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column NetSales
+		dataType: double
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 7a2d7148-2953-44a7-8eae-adf107aa9cd0
+		summarizeBy: none
+		sourceColumn: NetSales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition FactSales = m
+		mode: import
+		queryGroup: '01 - Fact Tables'
+		source =
+				let
+				    // Conexión mediante parámetros dinámicos
+				    Source = Sql.Database(pServer, pDatabase),
+				
+				    // Selecciona la vista FactSales del esquema BI
+				    FactSales = Source{
+				        [Schema="BI", Item="FactSales"]
+				    }[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(FactSales,{{"OrderQty", Int64.Type}, {"UnitPriceDiscount", type number}, {"GrossSales", type number}, {"DiscountAmount", type number}})
+				
+				// Devuelve los datos de la vista seleccionada
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

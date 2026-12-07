@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Proyecto_AdventureWorsk2025"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "e419001c-4bd1-4189-a95b-35ced9c3fc49"
+  }
+}

@@ -1,0 +1,34 @@
+relationship AutoDetected_ba1b97e5-d5b0-4f33-8b3d-b8899e1c8b19
+	fromColumn: FactSales.CustomerID
+	toColumn: DimCustomer.CustomerID
+
+relationship AutoDetected_2b5c2c23-9211-4cc9-a149-74af97261687
+	fromColumn: FactSales.ProductID
+	toColumn: DimProduct.ProductID
+
+relationship AutoDetected_44c75567-edc0-4af6-ace7-d49df11ef4d6
+	fromColumn: FactSales.SalesPersonID
+	toColumn: DimSalesPerson.SalesPersonID
+
+relationship 9e7d67b9-e7ea-5d04-5df0-62015580fc8c
+	fromColumn: FactSales.OrderDate
+	toColumn: DimDate.Date
+
+relationship fd0a4b89-1df8-183b-1e96-3056d58e2305
+	fromColumn: FactSales.TerritoryID
+	toColumn: DimTerritory.TerritoryID
+
+relationship 398e4ce7-8e69-0baa-3d10-28db1999bb96
+	fromColumn: FactSales.OnlineOrderFlag
+	toColumn: DimChannel.OnlineOrderFlag
+
+relationship FactSales_ShipDate_DimDate_Date
+	isActive: false
+	fromColumn: FactSales.ShipDate
+	toColumn: DimDate.Date
+
+relationship FactSales_DueDate_DimDate_Date
+	isActive: false
+	fromColumn: FactSales.DueDate
+	toColumn: DimDate.Date
+

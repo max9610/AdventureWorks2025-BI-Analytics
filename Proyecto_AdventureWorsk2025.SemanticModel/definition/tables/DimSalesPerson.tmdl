@@ -1,0 +1,111 @@
+/// Salesperson dimension (SQL Server source, BI.DimSalesPerson): one row per salesperson with job title, quota, bonus and commission, plus the Online Sales record for the online channel. Related to FactSales by SalesPersonID.
+table DimSalesPerson
+	lineageTag: 98cda949-5c3f-462d-a3cc-195ff1eeca19
+
+	column SalesPersonID
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 721954d2-6b2e-40ee-8bff-4cae2be209e2
+		summarizeBy: none
+		sourceColumn: SalesPersonID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Salesperson name. Includes the technical 'Online Sales' record (SalesPersonID = -1), to which all online channel sales are assigned.
+	column SalesPersonName
+		dataType: string
+		lineageTag: 658ca967-48d0-43c7-940d-e3b4bf98d5eb
+		summarizeBy: none
+		sourceColumn: SalesPersonName
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Salesperson job title: Sales Representative, regional sales manager (North American, European or Pacific Sales Manager) or Not Applicable for the Online Sales record.
+	column JobTitle
+		dataType: string
+		lineageTag: e246be24-d89b-451f-8d7d-647bdbf59f7e
+		summarizeBy: none
+		sourceColumn: JobTitle
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Salesperson hire date.
+	column HireDate
+		dataType: dateTime
+		formatString: mm/dd/yyyy
+		lineageTag: 689a5fc0-97ce-4057-992d-b46ef970ad5c
+		summarizeBy: none
+		sourceColumn: HireDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column TerritoryID
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 505764bd-4901-416b-8460-269077d8f0a3
+		summarizeBy: none
+		sourceColumn: TerritoryID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Salesperson sales quota as provided by the source; blank for regional managers and for the Online Sales record.
+	column SalesQuota
+		dataType: decimal
+		formatString: "XDR"#,0.###############;-"XDR"#,0.###############;"XDR"#,0.###############
+		lineageTag: 8da8e1cc-2745-4ebc-9f6b-c7864f4b556d
+		summarizeBy: none
+		sourceColumn: SalesQuota
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-419"}
+
+	/// Salesperson bonus amount as provided by the source.
+	column Bonus
+		dataType: decimal
+		formatString: "XDR"#,0.###############;-"XDR"#,0.###############;"XDR"#,0.###############
+		lineageTag: c6fc0cd6-dc0a-4ce1-8cc0-aae3624dd9d6
+		summarizeBy: none
+		sourceColumn: Bonus
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-419"}
+
+	/// Salesperson commission expressed as a decimal fraction (0.015 = 1.5%); range 0–0.02.
+	column CommissionPct
+		dataType: double
+		lineageTag: 4aff2ee7-27f7-47bc-b076-7504cf13027c
+		summarizeBy: none
+		sourceColumn: CommissionPct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition DimSalesPerson = m
+		mode: import
+		queryGroup: '02 - Dimension Tables'
+		source =
+				let
+				    Source = Sql.Database(pServer, pDatabase),
+				    BI_DimSalesPerson = Source{[Schema="BI",Item="DimSalesPerson"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(BI_DimSalesPerson,{{"CommissionPct", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
