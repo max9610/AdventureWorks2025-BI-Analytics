@@ -44,6 +44,7 @@ ref table DimTerritory
 ref table FactSales
 ref table _Measures
 ref table UserSecurity
+ref table ParetoPosition
 
 ref role RLS_Dynamic
 

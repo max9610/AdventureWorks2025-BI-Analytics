@@ -4,7 +4,7 @@
     {
       "ordinal": 0,
       "scrollPosition": {
-        "x": 0,
+        "x": 1045.8412582487522,
         "y": 0
       },
       "nodes": [
@@ -121,6 +121,18 @@
           "nodeLineageTag": "0f5458a3-6646-46b3-bdc9-66d50ee8570f",
           "size": {
             "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2183.3677656400482,
+            "y": 312.95655018851909
+          },
+          "nodeIndex": "ParetoPosition",
+          "size": {
+            "height": 200,
             "width": 234
           },
           "zIndex": 0

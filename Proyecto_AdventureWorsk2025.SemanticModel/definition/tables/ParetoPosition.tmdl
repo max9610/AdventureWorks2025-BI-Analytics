@@ -1,0 +1,27 @@
+table ParetoPosition
+	lineageTag: 4c03d52c-f5e8-4e82-a1dc-a77ee9b0e511
+
+	column Position
+		formatString: 0
+		lineageTag: 3e05fcd7-c8c6-47d3-958f-6beba263c432
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Position]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ParetoPosition = calculated
+		mode: import
+		source =
+				
+				SELECTCOLUMNS (
+				    GENERATESERIES (
+				        1,
+				        COUNTROWS ( DimProduct ),
+				        1
+				    ),
+				    "Position", [Value]
+				)
+
+	annotation PBI_Id = 61276c8061334f118d6fa7c6337bd0b9
+

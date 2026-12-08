@@ -130,6 +130,11 @@
         }
       ]
     },
+    "syncGroup": {
+      "groupName": "ChannelName",
+      "fieldChanges": true,
+      "filterChanges": true
+    },
     "drillFilterOtherVisuals": true
   },
   "filterConfig": {

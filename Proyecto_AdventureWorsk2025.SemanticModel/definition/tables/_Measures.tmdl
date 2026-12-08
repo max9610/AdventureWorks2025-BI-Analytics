@@ -412,6 +412,74 @@ table _Measures
 		displayFolder: 01 - Sales
 		lineageTag: 0723c075-3f18-457e-9ad7-218c18607fd8
 
+	measure 'Pareto Product Sales' =
+			
+			VAR _Position =
+			    SELECTEDVALUE ( ParetoPosition[Position] )
+			VAR _Products =
+			    FILTER (
+			        ADDCOLUMNS (
+			            ALLSELECTED ( DimProduct[ProductID] ),
+			            "@Sales", [Total Sales]
+			        ),
+			        NOT ISBLANK ( [@Sales] )
+			    )
+			RETURN
+			    IF (
+			        _Position <= COUNTROWS ( _Products )
+			            && NOT ISBLANK ( _Position ),
+			        SUMX (
+			            WINDOW (
+			                _Position, ABS,
+			                _Position, ABS,
+			                _Products,
+			                ORDERBY (
+			                    [@Sales], DESC,
+			                    DimProduct[ProductID], ASC
+			                )
+			            ),
+			            [@Sales]
+			        )
+			    )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 05 - Product Analytics
+		lineageTag: a3040e70-2ce1-4f1c-9872-932414155570
+
+	measure 'Pareto Cumulative Sales %' =
+			
+			VAR _Position =
+			    SELECTEDVALUE ( ParetoPosition[Position] )
+			VAR _Products =
+			    FILTER (
+			        ADDCOLUMNS (
+			            ALLSELECTED ( DimProduct[ProductID] ),
+			            "@Sales", [Total Sales]
+			        ),
+			        NOT ISBLANK ( [@Sales] )
+			    )
+			VAR _CumulativeSales =
+			    SUMX (
+			        TOPN (
+			            _Position,
+			            _Products,
+			            [@Sales], DESC,
+			            DimProduct[ProductID], ASC
+			        ),
+			        [@Sales]
+			    )
+			RETURN
+			    IF (
+			        _Position <= COUNTROWS ( _Products )
+			            && NOT ISBLANK ( _Position ),
+			        DIVIDE (
+			            _CumulativeSales,
+			            SUMX ( _Products, [@Sales] )
+			        )
+			    )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 05 - Product Analytics
+		lineageTag: a963998b-d170-40ad-a02f-03895c877d67
+
 	column Value
 		isHidden
 		lineageTag: c3a945b7-d79c-4b40-9416-80fb9a334b80
