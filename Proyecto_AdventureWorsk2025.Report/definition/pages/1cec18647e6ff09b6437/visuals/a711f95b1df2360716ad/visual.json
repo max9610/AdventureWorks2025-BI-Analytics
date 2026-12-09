@@ -27,9 +27,8 @@
                 }
               },
               "queryRef": "DimChannel.ChannelName",
-              "nativeQueryRef": "Channel",
-              "active": true,
-              "displayName": "Channel"
+              "nativeQueryRef": "ChannelName",
+              "active": true
             }
           ]
         }
@@ -130,29 +129,11 @@
         }
       ]
     },
+    "drillFilterOtherVisuals": true,
     "syncGroup": {
       "groupName": "ChannelName",
-      "fieldChanges": true,
+      "fieldChanges": false,
       "filterChanges": true
-    },
-    "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "f0fcc0d961fb3ada223c",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "DimChannel"
-              }
-            },
-            "Property": "ChannelName"
-          }
-        },
-        "type": "Categorical"
-      }
-    ]
+    }
   }
 }

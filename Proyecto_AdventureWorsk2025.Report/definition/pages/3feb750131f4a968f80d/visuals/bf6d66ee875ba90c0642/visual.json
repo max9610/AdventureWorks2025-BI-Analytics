@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "DimProduct"
+                      "Entity": "DimTerritory"
                     }
                   },
-                  "Property": "Category"
+                  "Property": "CountryName"
                 }
               },
-              "queryRef": "DimProduct.Category",
-              "nativeQueryRef": "Category",
+              "queryRef": "DimTerritory.CountryName",
+              "nativeQueryRef": "CountryName",
               "active": true
             }
           ]
@@ -129,11 +129,11 @@
         }
       ]
     },
+    "drillFilterOtherVisuals": true,
     "syncGroup": {
       "groupName": "CountryName",
-      "fieldChanges": true,
+      "fieldChanges": false,
       "filterChanges": true
-    },
-    "drillFilterOtherVisuals": true
+    }
   }
 }

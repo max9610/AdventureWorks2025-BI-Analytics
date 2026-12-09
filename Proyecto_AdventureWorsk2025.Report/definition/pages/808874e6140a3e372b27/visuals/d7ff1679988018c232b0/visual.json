@@ -35,11 +35,6 @@
         }
       }
     },
-    "syncGroup": {
-      "groupName": "CountryName",
-      "fieldChanges": true,
-      "filterChanges": true
-    },
     "drillFilterOtherVisuals": true,
     "objects": {
       "data": [
@@ -135,6 +130,11 @@
           "properties": {}
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "CountryName",
+      "fieldChanges": false,
+      "filterChanges": true
     }
   },
   "filterConfig": {

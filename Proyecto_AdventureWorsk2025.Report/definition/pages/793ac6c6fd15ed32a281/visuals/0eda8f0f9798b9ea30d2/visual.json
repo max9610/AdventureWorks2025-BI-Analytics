@@ -130,11 +130,11 @@
         }
       ]
     },
+    "drillFilterOtherVisuals": true,
     "syncGroup": {
       "groupName": "CountryName",
-      "fieldChanges": true,
+      "fieldChanges": false,
       "filterChanges": true
-    },
-    "drillFilterOtherVisuals": true
+    }
   }
 }

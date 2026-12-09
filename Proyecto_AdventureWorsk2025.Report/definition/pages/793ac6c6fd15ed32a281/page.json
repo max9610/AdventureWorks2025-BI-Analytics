@@ -1,7 +1,7 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
   "name": "793ac6c6fd15ed32a281",
-  "displayName": "05 - Territory Performance - Draft",
+  "displayName": "05 - Territory Performance",
   "displayOption": "FitToWidth",
   "height": 900,
   "width": 1600,

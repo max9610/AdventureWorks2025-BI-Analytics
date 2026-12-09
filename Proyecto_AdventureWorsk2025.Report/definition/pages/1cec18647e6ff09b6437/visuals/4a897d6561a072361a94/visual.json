@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "DimProduct"
+                      "Entity": "DimTerritory"
                     }
                   },
-                  "Property": "Category"
+                  "Property": "CountryName"
                 }
               },
-              "queryRef": "DimProduct.Category",
-              "nativeQueryRef": "Category",
+              "queryRef": "DimTerritory.CountryName",
+              "nativeQueryRef": "CountryName",
               "active": true
             }
           ]
@@ -125,57 +125,15 @@
       ],
       "general": [
         {
-          "properties": {
-            "filter": {
-              "filter": {
-                "Version": 2,
-                "From": [
-                  {
-                    "Name": "d",
-                    "Entity": "DimProduct",
-                    "Type": 0
-                  }
-                ],
-                "Where": [
-                  {
-                    "Condition": {
-                      "In": {
-                        "Expressions": [
-                          {
-                            "Column": {
-                              "Expression": {
-                                "SourceRef": {
-                                  "Source": "d"
-                                }
-                              },
-                              "Property": "Category"
-                            }
-                          }
-                        ],
-                        "Values": [
-                          [
-                            {
-                              "Literal": {
-                                "Value": "'Accessories'"
-                              }
-                            }
-                          ]
-                        ]
-                      }
-                    }
-                  }
-                ]
-              }
-            }
-          }
+          "properties": {}
         }
       ]
     },
+    "drillFilterOtherVisuals": true,
     "syncGroup": {
       "groupName": "CountryName",
-      "fieldChanges": true,
+      "fieldChanges": false,
       "filterChanges": true
-    },
-    "drillFilterOtherVisuals": true
+    }
   }
 }

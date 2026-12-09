@@ -43,7 +43,7 @@
               },
               "queryRef": "DimDate.MonthShort",
               "nativeQueryRef": "MonthShort",
-              "active": false
+              "active": true
             }
           ]
         },
@@ -106,6 +106,18 @@
               "DimDate.Year"
             ],
             "isCollapsed": true,
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimDate"
+                    }
+                  },
+                  "Property": "Year"
+                }
+              }
+            ],
             "isPinned": true
           },
           {
@@ -116,7 +128,20 @@
             "isPinned": true
           }
         ],
-        "root": {}
+        "root": {
+          "children": [
+            {
+              "identityValues": [
+                {
+                  "Literal": {
+                    "Value": "2024L"
+                  }
+                }
+              ],
+              "isToggled": true
+            }
+          ]
+        }
       }
     ],
     "objects": {

@@ -27,9 +27,8 @@
                 }
               },
               "queryRef": "DimChannel.ChannelName",
-              "nativeQueryRef": "Channel",
-              "active": true,
-              "displayName": "Channel"
+              "nativeQueryRef": "ChannelName",
+              "active": true
             }
           ]
         }
@@ -130,11 +129,11 @@
         }
       ]
     },
+    "drillFilterOtherVisuals": true,
     "syncGroup": {
       "groupName": "ChannelName",
-      "fieldChanges": true,
+      "fieldChanges": false,
       "filterChanges": true
-    },
-    "drillFilterOtherVisuals": true
+    }
   }
 }

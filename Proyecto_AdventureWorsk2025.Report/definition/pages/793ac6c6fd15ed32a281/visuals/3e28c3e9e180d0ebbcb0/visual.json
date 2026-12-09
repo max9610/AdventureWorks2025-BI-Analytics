@@ -44,7 +44,7 @@
               },
               "queryRef": "DimTerritory.CountryName",
               "nativeQueryRef": "CountryName",
-              "active": false
+              "active": true
             },
             {
               "field": {
@@ -59,7 +59,7 @@
               },
               "queryRef": "DimTerritory.TerritoryName",
               "nativeQueryRef": "TerritoryName",
-              "active": false
+              "active": true
             }
           ]
         },
@@ -125,6 +125,86 @@
         }
       }
     },
+    "expansionStates": [
+      {
+        "roles": [
+          "Rows"
+        ],
+        "levels": [
+          {
+            "queryRefs": [
+              "DimTerritory.TerritoryGroup"
+            ],
+            "isCollapsed": true,
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimTerritory"
+                    }
+                  },
+                  "Property": "TerritoryGroup"
+                }
+              }
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "DimTerritory.CountryName"
+            ],
+            "isCollapsed": true,
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimTerritory"
+                    }
+                  },
+                  "Property": "CountryName"
+                }
+              }
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "DimTerritory.TerritoryName"
+            ],
+            "isCollapsed": true,
+            "isPinned": true
+          }
+        ],
+        "root": {
+          "children": [
+            {
+              "identityValues": [
+                {
+                  "Literal": {
+                    "Value": "'North America'"
+                  }
+                }
+              ],
+              "isToggled": true,
+              "children": [
+                {
+                  "identityValues": [
+                    {
+                      "Literal": {
+                        "Value": "'United States'"
+                      }
+                    }
+                  ],
+                  "isToggled": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
     "objects": {
       "columnHeaders": [
         {
@@ -335,9 +415,6 @@
       ],
       "columnWidth": [
         {
-          "selector": {
-            "metadata": "DimTerritory.TerritoryGroup"
-          },
           "properties": {
             "value": {
               "expr": {
@@ -346,12 +423,12 @@
                 }
               }
             }
+          },
+          "selector": {
+            "metadata": "DimTerritory.TerritoryGroup"
           }
         },
         {
-          "selector": {
-            "metadata": "_Measures.Total Sales"
-          },
           "properties": {
             "value": {
               "expr": {
@@ -360,12 +437,26 @@
                 }
               }
             }
+          },
+          "selector": {
+            "metadata": "_Measures.Total Sales"
           }
         },
         {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "260D"
+                }
+              }
+            }
+          },
           "selector": {
             "metadata": "_Measures.Total Orders"
-          },
+          }
+        },
+        {
           "properties": {
             "value": {
               "expr": {
@@ -374,26 +465,12 @@
                 }
               }
             }
-          }
-        },
-        {
+          },
           "selector": {
             "metadata": "_Measures.Total Customers"
-          },
-          "properties": {
-            "value": {
-              "expr": {
-                "Literal": {
-                  "Value": "260D"
-                }
-              }
-            }
           }
         },
         {
-          "selector": {
-            "metadata": "_Measures.Average Order Value"
-          },
           "properties": {
             "value": {
               "expr": {
@@ -402,14 +479,42 @@
                 }
               }
             }
+          },
+          "selector": {
+            "metadata": "_Measures.Average Order Value"
           }
         }
       ],
       "columnFormatting": [
         {
+          "properties": {
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            },
+            "styleTotal": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          },
           "selector": {
             "metadata": "_Measures.Total Sales"
-          },
+          }
+        },
+        {
           "properties": {
             "styleHeader": {
               "expr": {
@@ -432,12 +537,12 @@
                 }
               }
             }
-          }
-        },
-        {
+          },
           "selector": {
             "metadata": "_Measures.Total Orders"
-          },
+          }
+        },
+        {
           "properties": {
             "styleHeader": {
               "expr": {
@@ -460,40 +565,12 @@
                 }
               }
             }
-          }
-        },
-        {
+          },
           "selector": {
             "metadata": "_Measures.Total Customers"
-          },
-          "properties": {
-            "styleHeader": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Center'"
-                }
-              }
-            },
-            "styleTotal": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            }
           }
         },
         {
-          "selector": {
-            "metadata": "_Measures.Average Order Value"
-          },
           "properties": {
             "styleHeader": {
               "expr": {
@@ -516,6 +593,9 @@
                 }
               }
             }
+          },
+          "selector": {
+            "metadata": "_Measures.Average Order Value"
           }
         }
       ]
