@@ -1,6 +1,6 @@
 ﻿# AdventureWorks2025 - BI Analytics
 
-End-to-end Business Intelligence portfolio project.
+Enterprise Business Intelligence solution.
 
 ## Technologies
 
