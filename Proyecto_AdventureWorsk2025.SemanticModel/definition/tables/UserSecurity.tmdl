@@ -25,7 +25,7 @@ table UserSecurity
 		annotation SummarizationSetBy = Automatic
 
 	partition UserSecurity = m
-		mode: import
+		mode: directQuery
 		queryGroup: '02 - Dimension Tables'
 		source =
 				let

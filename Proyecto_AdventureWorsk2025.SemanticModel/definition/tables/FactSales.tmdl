@@ -155,7 +155,9 @@ table FactSales
 
 	/// Discount on the unit price expressed as a decimal fraction (0 to 0.40). DiscountAmount = GrossSales × UnitPriceDiscount.
 	column UnitPriceDiscount
-		dataType: double
+		dataType: decimal
+		isNullable: false
+		sourceProviderType: money
 		lineageTag: 3510aa47-e1ea-4031-8967-0992cc5cb4ac
 		summarizeBy: none
 		sourceColumn: UnitPriceDiscount
@@ -165,11 +167,12 @@ table FactSales
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column GrossSales
-		dataType: double
+		dataType: decimal
 		isHidden
 		isAvailableInMdx: false
+		sourceProviderType: money
 		lineageTag: 6bc8b4ef-70bd-49cb-beec-b2a216d5e80f
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: GrossSales
 
 		annotation SummarizationSetBy = Automatic
@@ -177,11 +180,12 @@ table FactSales
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column DiscountAmount
-		dataType: double
+		dataType: decimal
 		isHidden
 		isAvailableInMdx: false
+		sourceProviderType: money
 		lineageTag: dac7d67b-c951-43c3-b421-385f34f386a5
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: DiscountAmount
 
 		annotation SummarizationSetBy = Automatic
@@ -201,7 +205,7 @@ table FactSales
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	partition FactSales = m
-		mode: import
+		mode: directQuery
 		queryGroup: '01 - Fact Tables'
 		source =
 				let
@@ -211,12 +215,9 @@ table FactSales
 				    // Selecciona la vista FactSales del esquema BI
 				    FactSales = Source{
 				        [Schema="BI", Item="FactSales"]
-				    }[Data],
-				    #"Changed Type" = Table.TransformColumnTypes(FactSales,{{"OrderQty", Int64.Type}, {"UnitPriceDiscount", type number}, {"GrossSales", type number}, {"DiscountAmount", type number}})
-				
-				// Devuelve los datos de la vista seleccionada
+				    }[Data]
 				in
-				    #"Changed Type"
+				    FactSales
 
 	annotation PBI_NavigationStepName = Navigation
 

@@ -51,7 +51,7 @@ table DimTerritory
 		annotation SummarizationSetBy = Automatic
 
 	partition DimTerritory = m
-		mode: import
+		mode: dual
 		queryGroup: '02 - Dimension Tables'
 		source =
 				let

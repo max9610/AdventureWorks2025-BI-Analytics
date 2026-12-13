@@ -160,7 +160,7 @@ table DimProduct
 		annotation UnderlyingDateTimeDataType = Date
 
 	partition DimProduct = m
-		mode: import
+		mode: dual
 		queryGroup: '02 - Dimension Tables'
 		source =
 				let

@@ -165,126 +165,14 @@ table DimDate
 		annotation SummarizationSetBy = Automatic
 
 	partition DimDate = m
-		mode: import
+		mode: dual
 		queryGroup: '02 - Dimension Tables'
 		source =
 				let
-				    StartDate=#date(2022,1,1),
-				    EndDate=#date(2026,12,31),
-				    DayCount=Duration.Days(EndDate-StartDate)+1,
-				    DateList=List.Dates(
-				        StartDate,
-				        DayCount,
-				        #duration(1,0,0,0)
-				    ),
-				    DateTable=Table.FromList(
-				        DateList,
-				        Splitter.SplitByNothing(),
-				        {"Date"}
-				    ),
-				    #"Changed Type"=Table.TransformColumnTypes(
-				        DateTable,
-				        {{"Date",type date}}
-				    ),
-				    #"Added Year"=Table.AddColumn(
-				        #"Changed Type",
-				        "Year",
-				        each Date.Year([Date]),
-				        Int64.Type
-				    ),
-				    #"Added Month Number"=Table.AddColumn(
-				        #"Added Year",
-				        "MonthNumber",
-				        each Date.Month([Date]),
-				        Int64.Type
-				    ),
-				    #"Added Month Name"=Table.AddColumn(
-				        #"Added Month Number",
-				        "MonthName",
-				        each Date.MonthName([Date],"en-US"),
-				        type text
-				    ),
-				        // Nombre abreviado del mes
-				    #"Added Short Month" = Table.AddColumn(
-				        #"Added Month Name",
-				        "MonthShort",
-				        each Date.ToText([Date], "MMM", "en-US"),
-				        type text
-				    ),
-				
-				    // Número de trimestre
-				    #"Added Quarter Number" = Table.AddColumn(
-				        #"Added Short Month",
-				        "QuarterNumber",
-				        each Date.QuarterOfYear([Date]),
-				        Int64.Type
-				    ),
-				
-				    // Nombre del trimestre
-				    #"Added Quarter" = Table.AddColumn(
-				        #"Added Quarter Number",
-				        "Quarter",
-				        each "Q" & Text.From([QuarterNumber]),
-				        type text
-				    ),
-				
-				    // Año y mes
-				    #"Added Year Month" = Table.AddColumn(
-				        #"Added Quarter",
-				        "YearMonth",
-				        each Date.ToText([Date], "yyyy-MM"),
-				        type text
-				    ),
-				
-				    // Orden cronológico de YearMonth
-				    #"Added Year Month Sort" = Table.AddColumn(
-				        #"Added Year Month",
-				        "YearMonthSort",
-				        each [Year] * 100 + [MonthNumber],
-				        Int64.Type
-				    ),
-				
-				    // Número de semana (inicio en lunes)
-				    #"Added Week Number" = Table.AddColumn(
-				        #"Added Year Month Sort",
-				        "WeekNumber",
-				        each Date.WeekOfYear([Date], Day.Monday),
-				        Int64.Type
-				    ),
-				
-				    // Día del mes
-				    #"Added Day" = Table.AddColumn(
-				        #"Added Week Number",
-				        "Day",
-				        each Date.Day([Date]),
-				        Int64.Type
-				    ),
-				
-				    // Número del día de la semana
-				    #"Added Day Number" = Table.AddColumn(
-				        #"Added Day",
-				        "DayOfWeekNumber",
-				        each Date.DayOfWeek([Date], Day.Monday) + 1,
-				        Int64.Type
-				    ),
-				
-				    // Nombre del día
-				    #"Added Day Name" = Table.AddColumn(
-				        #"Added Day Number",
-				        "DayName",
-				        each Date.DayOfWeekName([Date], "en-US"),
-				        type text
-				    ),
-				
-				    // Identifica fines de semana
-				    #"Added Weekend" = Table.AddColumn(
-				        #"Added Day Name",
-				        "IsWeekend",
-				        each [DayOfWeekNumber] >= 6,
-				        type logical
-				    )
+					Source = Sql.Database(pServer, pDatabase),
+					DimDate = Source{[Schema="BI",Item="DimDate"]}[Data]
 				in
-				    #"Added Weekend"
+					DimDate
 
 	annotation PBI_NavigationStepName = Navigation
 

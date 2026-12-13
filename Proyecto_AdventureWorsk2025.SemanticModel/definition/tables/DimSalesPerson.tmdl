@@ -95,7 +95,7 @@ table DimSalesPerson
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	partition DimSalesPerson = m
-		mode: import
+		mode: dual
 		queryGroup: '02 - Dimension Tables'
 		source =
 				let
