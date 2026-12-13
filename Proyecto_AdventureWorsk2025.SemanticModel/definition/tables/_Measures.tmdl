@@ -95,12 +95,19 @@ table _Measures
 
 	/// Percentage change in net sales versus the equivalent period of the previous month. Blank if the current or previous period is missing.
 	measure 'Sales MoM %' =
+			
 			VAR _CurrentSales = [Total Sales]
 			VAR _PreviousMonthSales = [Sales Previous Month]
+			VAR _Variation =
+			    DIVIDE (
+			        _CurrentSales - _PreviousMonthSales,
+			        _PreviousMonthSales
+			    )
 			RETURN
 			    IF (
-			        NOT ISBLANK ( _CurrentSales ) && NOT ISBLANK ( _PreviousMonthSales ),
-			        DIVIDE ( _CurrentSales - _PreviousMonthSales, _PreviousMonthSales )
+			        NOT ISBLANK ( _CurrentSales )
+			            && NOT ISBLANK ( _PreviousMonthSales ),
+			        ROUND ( _Variation, 4 )
 			    )
 		formatString: 0.00%;-0.00%;0.00%
 		displayFolder: 04 - Time Intelligence
@@ -108,12 +115,19 @@ table _Measures
 
 	/// Percentage change in net sales versus the equivalent period of the previous year. Blank if the current or previous-year period is missing.
 	measure 'Sales YoY %' =
+			
 			VAR _CurrentSales = [Total Sales]
 			VAR _PreviousYearSales = [Sales Previous Year]
+			VAR _Variation =
+			    DIVIDE (
+			        _CurrentSales - _PreviousYearSales,
+			        _PreviousYearSales
+			    )
 			RETURN
 			    IF (
-			        NOT ISBLANK ( _CurrentSales ) && NOT ISBLANK ( _PreviousYearSales ),
-			        DIVIDE ( _CurrentSales - _PreviousYearSales, _PreviousYearSales )
+			        NOT ISBLANK ( _CurrentSales )
+			            && NOT ISBLANK ( _PreviousYearSales ),
+			        ROUND ( _Variation, 4 )
 			    )
 		formatString: 0.00%;-0.00%;0.00%
 		displayFolder: 04 - Time Intelligence
@@ -241,40 +255,44 @@ table _Measures
 
 	/// Global Pareto: cumulative net sales of the selected products sorted from highest to lowest sales (alphabetical tie-break by name) up to the current product, regardless of category. Works with ProductName, ProductNumber or ProductID. Blank in subtotals, totals and products without sales.
 	measure 'Product Cumulative Sales' =
+			
 			VAR _IsProductLevel =
 			    ISINSCOPE ( DimProduct[ProductName] )
 			        || ISINSCOPE ( DimProduct[ProductNumber] )
 			        || ISINSCOPE ( DimProduct[ProductID] )
-			VAR _CurrentProduct = SELECTEDVALUE ( DimProduct[ProductName] )
+			VAR _CurrentProduct =
+			    SELECTEDVALUE ( DimProduct[ProductID] )
+			VAR _ProductSales =
+			    CALCULATETABLE (
+			        FILTER (
+			            ADDCOLUMNS (
+			                VALUES ( DimProduct[ProductID] ),
+			                "@Sales", [Total Sales]
+			            ),
+			            NOT ISBLANK ( [@Sales] )
+			        ),
+			        ALLSELECTED ( DimProduct )
+			    )
 			RETURN
 			    IF (
-			        _IsProductLevel,
-			        VAR _ProductSales =
-			            CALCULATETABLE (
-			                FILTER (
-			                    ADDCOLUMNS (
-			                        VALUES ( DimProduct[ProductName] ),
-			                        "@Sales", [Total Sales]
-			                    ),
-			                    NOT ISBLANK ( [@Sales] )
-			                ),
-			                ALLSELECTED ( DimProduct )
-			            )
-			        VAR _HasSales =
-			            NOT ISEMPTY ( FILTER ( _ProductSales, DimProduct[ProductName] = _CurrentProduct ) )
+			        _IsProductLevel
+			            && NOT ISBLANK ( _CurrentProduct )
+			            && CONTAINS (
+			                _ProductSales,
+			                DimProduct[ProductID], _CurrentProduct
+			            ),
+			        VAR _CurrentSales = [Total Sales]
 			        RETURN
-			            IF (
-			                _HasSales,
-			                SUMX (
-			                    WINDOW (
-			                        1, ABS, 0, REL,
-			                        _ProductSales,
-			                        ORDERBY ( [@Sales], DESC, DimProduct[ProductName], ASC ),
-			                        , ,
-			                        MATCHBY ( DimProduct[ProductName] )
-			                    ),
-			                    [@Sales]
-			                )
+			            SUMX (
+			                FILTER (
+			                    _ProductSales,
+			                    [@Sales] > _CurrentSales
+			                        || (
+			                            [@Sales] = _CurrentSales
+			                                && DimProduct[ProductID] <= _CurrentProduct
+			                        )
+			                ),
+			                [@Sales]
 			            )
 			    )
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
@@ -308,42 +326,47 @@ table _Measures
 
 	/// Pareto by category: cumulative net sales of the selected products in the same category as the current product, sorted from highest to lowest sales (alphabetical tie-break by name). Respects slicers. Blank in subtotals, totals and products without sales.
 	measure 'Product Cumulative Sales by Category' =
+			
 			VAR _IsProductLevel =
 			    ISINSCOPE ( DimProduct[ProductName] )
 			        || ISINSCOPE ( DimProduct[ProductNumber] )
 			        || ISINSCOPE ( DimProduct[ProductID] )
-			VAR _CurrentProduct = SELECTEDVALUE ( DimProduct[ProductName] )
-			VAR _CurrentCategory = VALUES ( DimProduct[Category] )
+			VAR _CurrentProduct =
+			    SELECTEDVALUE ( DimProduct[ProductID] )
+			VAR _CurrentCategory =
+			    VALUES ( DimProduct[Category] )
+			VAR _CategoryProductSales =
+			    CALCULATETABLE (
+			        FILTER (
+			            ADDCOLUMNS (
+			                VALUES ( DimProduct[ProductID] ),
+			                "@Sales", [Total Sales]
+			            ),
+			            NOT ISBLANK ( [@Sales] )
+			        ),
+			        ALLSELECTED ( DimProduct ),
+			        _CurrentCategory
+			    )
 			RETURN
 			    IF (
-			        _IsProductLevel,
-			        VAR _CategoryProductSales =
-			            CALCULATETABLE (
-			                FILTER (
-			                    ADDCOLUMNS (
-			                        VALUES ( DimProduct[ProductName] ),
-			                        "@Sales", [Total Sales]
-			                    ),
-			                    NOT ISBLANK ( [@Sales] )
-			                ),
-			                ALLSELECTED ( DimProduct ),
-			                _CurrentCategory
-			            )
-			        VAR _HasSales =
-			            NOT ISEMPTY ( FILTER ( _CategoryProductSales, DimProduct[ProductName] = _CurrentProduct ) )
+			        _IsProductLevel
+			            && NOT ISBLANK ( _CurrentProduct )
+			            && CONTAINS (
+			                _CategoryProductSales,
+			                DimProduct[ProductID], _CurrentProduct
+			            ),
+			        VAR _CurrentSales = [Total Sales]
 			        RETURN
-			            IF (
-			                _HasSales,
-			                SUMX (
-			                    WINDOW (
-			                        1, ABS, 0, REL,
-			                        _CategoryProductSales,
-			                        ORDERBY ( [@Sales], DESC, DimProduct[ProductName], ASC ),
-			                        , ,
-			                        MATCHBY ( DimProduct[ProductName] )
-			                    ),
-			                    [@Sales]
-			                )
+			            SUMX (
+			                FILTER (
+			                    _CategoryProductSales,
+			                    [@Sales] > _CurrentSales
+			                        || (
+			                            [@Sales] = _CurrentSales
+			                                && DimProduct[ProductID] <= _CurrentProduct
+			                        )
+			                ),
+			                [@Sales]
 			            )
 			    )
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
