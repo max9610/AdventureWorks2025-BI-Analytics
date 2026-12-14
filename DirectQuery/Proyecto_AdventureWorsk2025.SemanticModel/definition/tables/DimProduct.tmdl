@@ -1,0 +1,175 @@
+/// Product dimension (SQL Server source, BI.DimProduct): one row per product with category, subcategory, attributes, standard cost, list price and sell dates. Related to FactSales by ProductID.
+table DimProduct
+	lineageTag: 6c303c70-d5b5-4579-9720-d11b4c4baa3d
+
+	column ProductID
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: d17930b6-b8be-4c8f-a5d3-e3dc1ca42a31
+		summarizeBy: none
+		sourceColumn: ProductID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	/// Product name; unique per product. Pareto measures use it for sorting and alphabetical tie-breaking.
+	column ProductName
+		dataType: string
+		lineageTag: 22c3066b-f673-4e98-aad5-91fad74f7861
+		summarizeBy: none
+		sourceColumn: ProductName
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Alphanumeric product code (e.g., BK-R19B-44); unique per product. Ranking and Pareto measures accept it as the product level.
+	column ProductNumber
+		dataType: string
+		lineageTag: 0d8e99e3-09db-44b0-8876-8abf25d952e7
+		summarizeBy: none
+		sourceColumn: ProductNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Product category: Bikes, Components, Clothing, Accessories or Uncategorized (209 products with no assigned category). Used by the Pareto and ABC by category measures and in the report slicer.
+	column Category
+		dataType: string
+		lineageTag: 83fd350f-56e7-400c-aa52-2ad51ee82f98
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Product subcategory (e.g., Brakes, Bike Racks). Each subcategory belongs to a single category.
+	column Subcategory
+		dataType: string
+		lineageTag: ee89dddd-1d01-4f13-8d34-e70355272fb3
+		summarizeBy: none
+		sourceColumn: Subcategory
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Product color; blank when not provided by the source.
+	column Color
+		dataType: string
+		lineageTag: a86f5f02-614d-41af-9fec-10c603ab5283
+		summarizeBy: none
+		sourceColumn: Color
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Product size as provided by the source: numeric values (38–70) or sizes S, M, L and XL; blank when not provided.
+	column Size
+		dataType: string
+		lineageTag: ce2d9fbb-3d8e-4d69-8c22-b8722d238cd8
+		summarizeBy: none
+		sourceColumn: Size
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Product weight as provided by the source; the model does not define the unit of measure. Blank for 299 products.
+	column Weight
+		dataType: double
+		lineageTag: d6f63aa8-fff2-4f62-89fa-d8daa207fb88
+		summarizeBy: none
+		sourceColumn: Weight
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Product class code as provided by the source (H, M, L or blank). The model does not define the meaning of each code.
+	column Class
+		dataType: string
+		lineageTag: 1cb8c6b6-e751-4d5f-945b-b6e80d3d8058
+		summarizeBy: none
+		sourceColumn: Class
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Product style code as provided by the source (U, W, M or blank). The model does not define the meaning of each code.
+	column Style
+		dataType: string
+		lineageTag: b55264f3-bc98-4610-a757-c2b913ff5169
+		summarizeBy: none
+		sourceColumn: Style
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Product standard cost as provided by the source.
+	column StandardCost
+		dataType: decimal
+		formatString: "XDR"#,0.###############;-"XDR"#,0.###############;"XDR"#,0.###############
+		lineageTag: 68ec999e-7793-4e2e-9598-33e4f0679243
+		summarizeBy: none
+		sourceColumn: StandardCost
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-419"}
+
+	/// Product list price as provided by the source. May differ from the unit price of each sale (FactSales[UnitPrice]).
+	column ListPrice
+		dataType: decimal
+		formatString: "XDR"#,0.###############;-"XDR"#,0.###############;"XDR"#,0.###############
+		lineageTag: adfd44aa-6a29-482c-afea-f581ee81be0b
+		summarizeBy: none
+		sourceColumn: ListPrice
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-419"}
+
+	/// Product sell start date.
+	column SellStartDate
+		dataType: dateTime
+		formatString: mm/dd/yyyy
+		lineageTag: 665b5d83-6012-4cb3-a040-663280eb67af
+		summarizeBy: none
+		sourceColumn: SellStartDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Product sell end date; blank when there is no end date (406 products).
+	column SellEndDate
+		dataType: dateTime
+		formatString: mm/dd/yyyy
+		lineageTag: 9b7fb93a-4254-403b-88ad-20efa5a4ce09
+		summarizeBy: none
+		sourceColumn: SellEndDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Product discontinued date. Currently blank for all products.
+	column DiscontinuedDate
+		dataType: dateTime
+		formatString: mm/dd/yyyy
+		lineageTag: 6f56a2f2-51cd-47c0-b2ad-3f6769ad4f0d
+		summarizeBy: none
+		sourceColumn: DiscontinuedDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition DimProduct = m
+		mode: dual
+		queryGroup: '02 - Dimension Tables'
+		source =
+				let
+				    Source = Sql.Database(pServer, pDatabase),
+				    BI_DimProduct = Source{[Schema="BI",Item="DimProduct"]}[Data]
+				in
+				    BI_DimProduct
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

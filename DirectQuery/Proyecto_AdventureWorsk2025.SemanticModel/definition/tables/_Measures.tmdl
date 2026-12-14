@@ -1,0 +1,515 @@
+/// Centralized DAX measures for AdventureWorks2025 sales analytics.
+table _Measures
+	lineageTag: df267f24-7b39-4789-b09c-04ecc901ec7c
+
+	/// Total net sales amount after discounts.
+	measure 'Total Sales' = SUM ( FactSales[NetSales] )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 01 - Sales
+		lineageTag: 85fa3292-290e-4283-90e4-0eeee8c407c5
+
+	/// Total sales amount before discounts.
+	measure 'Gross Sales' = SUM ( FactSales[GrossSales] )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 01 - Sales
+		lineageTag: 60bbbaaf-6596-47c5-977e-1a61393d1ca4
+
+	/// Total monetary amount of discounts applied.
+	measure 'Total Discount' = SUM ( FactSales[DiscountAmount] )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 01 - Sales
+		lineageTag: cb5b2917-6386-4349-b5c3-a9d6e2773bc7
+
+	/// Discount percentage relative to gross sales.
+	measure 'Discount %' = DIVIDE ( [Total Discount], [Gross Sales] )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 01 - Sales
+		lineageTag: 22a3cdf8-a65a-4921-93ab-8c6792e39851
+
+	/// Total quantity of units sold.
+	measure 'Total Units' = SUM ( FactSales[OrderQty] )
+		formatString: #,0
+		displayFolder: 02 - Orders & Units
+		lineageTag: 95fa2b18-5c9a-4371-8636-b1fcc12891ff
+
+	/// Number of unique orders placed.
+	measure 'Total Orders' = DISTINCTCOUNT ( FactSales[SalesOrderID] )
+		formatString: #,0
+		displayFolder: 02 - Orders & Units
+		lineageTag: 2c0ad41a-68cd-420f-b223-a068646cb555
+
+	/// Average net sales amount per order.
+	measure 'Average Order Value' = DIVIDE ( [Total Sales], [Total Orders] )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 02 - Orders & Units
+		lineageTag: 85c0951a-91a3-475c-83bb-aeaba3c2003a
+
+	/// Average units sold per order.
+	measure 'Units Per Order' = DIVIDE ( [Total Units], [Total Orders] )
+		formatString: #,0.00
+		displayFolder: 02 - Orders & Units
+		lineageTag: 6a2c9a94-9a52-4e8b-b7fe-96fe93137d41
+
+	/// Number of unique customers who made purchases.
+	measure 'Total Customers' = DISTINCTCOUNT ( FactSales[CustomerID] )
+		formatString: #,0
+		displayFolder: 03 - Customers & Products
+		lineageTag: 64ebf094-b7b8-4bef-907f-0d9d4e25e043
+
+	/// Number of distinct products with recorded sales.
+	measure 'Products Sold' = DISTINCTCOUNT ( FactSales[ProductID] )
+		formatString: #,0
+		displayFolder: 03 - Customers & Products
+		lineageTag: d1b11f57-cab6-48e3-a7e0-8b30b5da4e0c
+
+	/// Net sales accumulated from the start of the month to the last date in the filter context.
+	measure 'Sales MTD' = TOTALMTD([Total Sales],DimDate[Date])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 04 - Time Intelligence
+		lineageTag: 4a5d1c94-b6c4-440f-808d-a37aff16ecc7
+
+	/// Net sales accumulated from the start of the quarter to the last date in the filter context.
+	measure 'Sales QTD' = TOTALQTD([Total Sales],DimDate[Date])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 04 - Time Intelligence
+		lineageTag: 54bc2665-210f-45f9-afeb-451de0b70e05
+
+	/// Net sales accumulated from the start of the calendar year to the last date in the filter context.
+	measure 'Sales YTD' = TOTALYTD([Total Sales],DimDate[Date])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 04 - Time Intelligence
+		lineageTag: 78249dc1-c16b-48db-8a36-31e0846869cb
+
+	/// Net sales for the equivalent period of the previous year.
+	measure 'Sales Previous Year' =
+			VAR _PreviousYearSales =
+			    CALCULATE (
+			        [Total Sales],
+			        SAMEPERIODLASTYEAR ( DimDate[Date] )
+			    )
+			RETURN
+			    _PreviousYearSales
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 04 - Time Intelligence
+		lineageTag: 7e4a366a-0992-472b-9166-489047fa1027
+
+	/// Percentage change in net sales versus the equivalent period of the previous month. Blank if the current or previous period is missing.
+	measure 'Sales MoM %' =
+			
+			VAR _CurrentSales = [Total Sales]
+			VAR _PreviousMonthSales = [Sales Previous Month]
+			VAR _Variation =
+			    DIVIDE (
+			        _CurrentSales - _PreviousMonthSales,
+			        _PreviousMonthSales
+			    )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _CurrentSales )
+			            && NOT ISBLANK ( _PreviousMonthSales ),
+			        ROUND ( _Variation, 4 )
+			    )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 04 - Time Intelligence
+		lineageTag: 52535d04-469a-401c-ad74-5b1ab878ae30
+
+	/// Percentage change in net sales versus the equivalent period of the previous year. Blank if the current or previous-year period is missing.
+	measure 'Sales YoY %' =
+			
+			VAR _CurrentSales = [Total Sales]
+			VAR _PreviousYearSales = [Sales Previous Year]
+			VAR _Variation =
+			    DIVIDE (
+			        _CurrentSales - _PreviousYearSales,
+			        _PreviousYearSales
+			    )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _CurrentSales )
+			            && NOT ISBLANK ( _PreviousYearSales ),
+			        ROUND ( _Variation, 4 )
+			    )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 04 - Time Intelligence
+		lineageTag: 60db4265-fbc9-4737-bef9-bc6926db63a6
+
+	/// Net sales accumulated over the last 12 months up to the last date in the filter context.
+	measure 'Sales Rolling 12M' =
+			VAR _LastDate = MAX ( DimDate[Date] )
+			VAR _Rolling12MSales =
+			    CALCULATE (
+			        [Total Sales],
+			        DATESINPERIOD ( DimDate[Date], _LastDate, -12, MONTH )
+			    )
+			RETURN
+			    _Rolling12MSales
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 04 - Time Intelligence
+		lineageTag: 6e1c8ff0-9b16-4e11-9664-079972a01389
+
+	/// Net sales accumulated over the last 6 months up to the last date in the filter context.
+	measure 'Sales Rolling 6M' =
+			VAR _LastDate = MAX ( DimDate[Date] )
+			VAR _Rolling6MSales =
+			    CALCULATE (
+			        [Total Sales],
+			        DATESINPERIOD ( DimDate[Date], _LastDate, -6, MONTH )
+			    )
+			RETURN
+			    _Rolling6MSales
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 04 - Time Intelligence
+		lineageTag: cce6a9a6-9a57-4732-a018-c4332705b7e6
+
+	/// Net sales accumulated over the last 3 months up to the last date in the filter context.
+	measure 'Sales Rolling 3M' =
+			VAR _LastDate = MAX ( DimDate[Date] )
+			VAR _Rolling3MSales =
+			    CALCULATE (
+			        [Total Sales],
+			        DATESINPERIOD ( DimDate[Date], _LastDate, -3, MONTH )
+			    )
+			RETURN
+			    _Rolling3MSales
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 04 - Time Intelligence
+		lineageTag: 56f1917c-d0ca-4377-bc33-04043da55ccb
+
+	/// Net sales for the equivalent period of the previous month (date context shifted back one month).
+	measure 'Sales Previous Month' =
+			VAR _PreviousMonthSales =
+			    CALCULATE (
+			        [Total Sales],
+			        DATEADD ( DimDate[Date], -1, MONTH )
+			    )
+			RETURN
+			    _PreviousMonthSales
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 04 - Time Intelligence
+		lineageTag: 0ea7397e-b50b-448c-b4d5-b8eb7c1a1539
+
+	/// Product position by net sales (1 = highest sales) among the selected products in the current context (respects the row category and slicers). Dense ranking: ties share the same position. Works with ProductName, ProductNumber or ProductID. Blank in subtotals, totals and products without sales.
+	measure 'Product Sales Rank' =
+			VAR _IsProductLevel =
+			    ISINSCOPE ( DimProduct[ProductName] )
+			        || ISINSCOPE ( DimProduct[ProductNumber] )
+			        || ISINSCOPE ( DimProduct[ProductID] )
+			VAR _CurrentProductID = SELECTEDVALUE ( DimProduct[ProductID] )
+			RETURN
+			    IF (
+			        _IsProductLevel,
+			        VAR _ProductSales =
+			            CALCULATETABLE (
+			                ADDCOLUMNS (
+			                    VALUES ( DimProduct[ProductID] ),
+			                    "@Sales", [Total Sales]
+			                ),
+			                ALLSELECTED ( DimProduct[ProductID], DimProduct[ProductName], DimProduct[ProductNumber] )
+			            )
+			        VAR _CurrentSales =
+			            MAXX (
+			                FILTER ( _ProductSales, DimProduct[ProductID] = _CurrentProductID ),
+			                [@Sales]
+			            )
+			        RETURN
+			            IF (
+			                NOT ISBLANK ( _CurrentSales ),
+			                RANKX ( _ProductSales, [@Sales], _CurrentSales, DESC, DENSE )
+			            )
+			    )
+		formatString: #,0
+		displayFolder: 05 - Product Analytics
+		lineageTag: 29183b9a-b7c0-430a-b193-fab75832cba2
+
+	/// Share of the product's net sales over the total of the selected products in the current context (respects the row category and slicers). Works with ProductName, ProductNumber or ProductID. Blank in subtotals and totals.
+	measure 'Product Sales Share %' =
+			VAR _IsProductLevel =
+			    ISINSCOPE ( DimProduct[ProductName] )
+			        || ISINSCOPE ( DimProduct[ProductNumber] )
+			        || ISINSCOPE ( DimProduct[ProductID] )
+			VAR _CurrentSales = [Total Sales]
+			VAR _SelectedProductsSales =
+			    CALCULATE (
+			        [Total Sales],
+			        ALLSELECTED ( DimProduct[ProductID], DimProduct[ProductName], DimProduct[ProductNumber] )
+			    )
+			RETURN
+			    IF ( _IsProductLevel, DIVIDE ( _CurrentSales, _SelectedProductsSales ) )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 05 - Product Analytics
+		lineageTag: 4d8289f7-79dc-4701-b318-b7093d294cc9
+
+	/// Share of net sales in the current context (category, subcategory or product) over the total of all products, ignoring any product filter.
+	measure 'Category Sales Share %' =
+			
+			DIVIDE(
+			    [Total Sales],
+			    CALCULATE(
+			        [Total Sales],
+			        REMOVEFILTERS(DimProduct)
+			    )
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 05 - Product Analytics
+		lineageTag: 19ea6cbd-8c84-4bb4-9583-30fa833f350b
+
+	/// Global Pareto: cumulative net sales of the selected products sorted from highest to lowest sales (alphabetical tie-break by name) up to the current product, regardless of category. Works with ProductName, ProductNumber or ProductID. Blank in subtotals, totals and products without sales.
+	measure 'Product Cumulative Sales' =
+			
+			VAR _IsProductLevel =
+			    ISINSCOPE ( DimProduct[ProductName] )
+			        || ISINSCOPE ( DimProduct[ProductNumber] )
+			        || ISINSCOPE ( DimProduct[ProductID] )
+			VAR _CurrentProduct =
+			    SELECTEDVALUE ( DimProduct[ProductID] )
+			VAR _ProductSales =
+			    CALCULATETABLE (
+			        FILTER (
+			            ADDCOLUMNS (
+			                VALUES ( DimProduct[ProductID] ),
+			                "@Sales", [Total Sales]
+			            ),
+			            NOT ISBLANK ( [@Sales] )
+			        ),
+			        ALLSELECTED ( DimProduct )
+			    )
+			RETURN
+			    IF (
+			        _IsProductLevel
+			            && NOT ISBLANK ( _CurrentProduct )
+			            && CONTAINS (
+			                _ProductSales,
+			                DimProduct[ProductID], _CurrentProduct
+			            ),
+			        VAR _CurrentSales = [Total Sales]
+			        RETURN
+			            SUMX (
+			                FILTER (
+			                    _ProductSales,
+			                    [@Sales] > _CurrentSales
+			                        || (
+			                            [@Sales] = _CurrentSales
+			                                && DimProduct[ProductID] <= _CurrentProduct
+			                        )
+			                ),
+			                [@Sales]
+			            )
+			    )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 05 - Product Analytics
+		lineageTag: 9bacd8b0-68c5-426a-a485-612511273be3
+
+	/// Global Pareto: cumulative percentage of net sales of the current product over the total of the selected products, regardless of category. Blank in subtotals, totals and products without sales.
+	measure 'Product Cumulative Sales %' =
+			VAR _CumulativeSales = [Product Cumulative Sales]
+			VAR _SelectedProductsSales =
+			    CALCULATE ( [Total Sales], ALLSELECTED ( DimProduct ) )
+			RETURN
+			    DIVIDE ( _CumulativeSales, _SelectedProductsSales )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 05 - Product Analytics
+		lineageTag: 299eaf2c-8fcf-40fb-a8c6-abf5e6e62c25
+
+	/// Global ABC classification based on the cumulative sales percentage over all selected products: A up to 80%, B above 80% and up to 95%, C above 95%. Blank in subtotals, totals and products without sales.
+	measure 'Product ABC Classification' =
+			VAR _CumulativePct = [Product Cumulative Sales %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _CumulativePct ), BLANK (),
+			        _CumulativePct <= 0.80, "A",
+			        _CumulativePct <= 0.95, "B",
+			        "C"
+			    )
+		displayFolder: 05 - Product Analytics
+		lineageTag: bb40d8fb-efcf-4aac-a592-645bfc62232e
+
+	/// Pareto by category: cumulative net sales of the selected products in the same category as the current product, sorted from highest to lowest sales (alphabetical tie-break by name). Respects slicers. Blank in subtotals, totals and products without sales.
+	measure 'Product Cumulative Sales by Category' =
+			
+			VAR _IsProductLevel =
+			    ISINSCOPE ( DimProduct[ProductName] )
+			        || ISINSCOPE ( DimProduct[ProductNumber] )
+			        || ISINSCOPE ( DimProduct[ProductID] )
+			VAR _CurrentProduct =
+			    SELECTEDVALUE ( DimProduct[ProductID] )
+			VAR _CurrentCategory =
+			    VALUES ( DimProduct[Category] )
+			VAR _CategoryProductSales =
+			    CALCULATETABLE (
+			        FILTER (
+			            ADDCOLUMNS (
+			                VALUES ( DimProduct[ProductID] ),
+			                "@Sales", [Total Sales]
+			            ),
+			            NOT ISBLANK ( [@Sales] )
+			        ),
+			        ALLSELECTED ( DimProduct ),
+			        _CurrentCategory
+			    )
+			RETURN
+			    IF (
+			        _IsProductLevel
+			            && NOT ISBLANK ( _CurrentProduct )
+			            && CONTAINS (
+			                _CategoryProductSales,
+			                DimProduct[ProductID], _CurrentProduct
+			            ),
+			        VAR _CurrentSales = [Total Sales]
+			        RETURN
+			            SUMX (
+			                FILTER (
+			                    _CategoryProductSales,
+			                    [@Sales] > _CurrentSales
+			                        || (
+			                            [@Sales] = _CurrentSales
+			                                && DimProduct[ProductID] <= _CurrentProduct
+			                        )
+			                ),
+			                [@Sales]
+			            )
+			    )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 05 - Product Analytics
+		lineageTag: 444cdf4e-e4c3-4730-ac0a-c1338c370527
+
+	/// Pareto by category: cumulative percentage of net sales of the current product over the total of the selected products in its same category. Blank in subtotals, totals and products without sales.
+	measure 'Product Cumulative Sales by Category %' =
+			VAR _CumulativeSales = [Product Cumulative Sales by Category]
+			VAR _CategorySelectedSales =
+			    CALCULATE (
+			        [Total Sales],
+			        ALLSELECTED ( DimProduct ),
+			        VALUES ( DimProduct[Category] )
+			    )
+			RETURN
+			    DIVIDE ( _CumulativeSales, _CategorySelectedSales )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 05 - Product Analytics
+		lineageTag: f38bf515-5475-481b-9957-cae1a40a4728
+
+	/// ABC classification within the product's category based on its cumulative sales percentage: A up to 80%, B above 80% and up to 95%, C above 95%. Blank in subtotals, totals and products without sales.
+	measure 'Product ABC Classification by Category' =
+			VAR _CumulativePct = [Product Cumulative Sales by Category %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _CumulativePct ), BLANK (),
+			        _CumulativePct <= 0.80, "A",
+			        _CumulativePct <= 0.95, "B",
+			        "C"
+			    )
+		displayFolder: 05 - Product Analytics
+		lineageTag: 9f7d3f8e-c406-4c4e-aa34-5b51a1456558
+
+	/// Net sales calculated by ship date.
+	measure 'Sales by Ship Date' =
+			
+			CALCULATE(
+			    [Total Sales],
+			    USERELATIONSHIP(
+			        FactSales[ShipDate],
+			        DimDate[Date]
+			    ))
+		formatString: $#,##0.00
+		displayFolder: 06 - Date Analysis
+		lineageTag: 6d5fcf5b-d171-4ddc-b17a-a654439e90f0
+
+	/// Net sales calculated by order due date.
+	measure 'Sales by Due Date' =
+			
+			CALCULATE(
+			    [Total Sales],
+			    USERELATIONSHIP(
+			        FactSales[DueDate],
+			        DimDate[Date]
+			    )
+			)
+		formatString: $#,##0.00
+		displayFolder: 06 - Date Analysis
+		lineageTag: 9b6ff037-c7fa-43d7-a8f1-9d3061dbcb4f
+
+	/// Average net selling price per unit.
+	measure 'Average Selling Price' = DIVIDE ([Total Sales],[Total Units])
+		formatString: $#,##0.00
+		displayFolder: 01 - Sales
+		lineageTag: 0723c075-3f18-457e-9ad7-218c18607fd8
+
+	measure 'Pareto Product Sales' =
+			
+			VAR _Position =
+			    SELECTEDVALUE ( ParetoPosition[Position] )
+			VAR _Products =
+			    FILTER (
+			        ADDCOLUMNS (
+			            ALLSELECTED ( DimProduct[ProductID] ),
+			            "@Sales", [Total Sales]
+			        ),
+			        NOT ISBLANK ( [@Sales] )
+			    )
+			RETURN
+			    IF (
+			        _Position <= COUNTROWS ( _Products )
+			            && NOT ISBLANK ( _Position ),
+			        SUMX (
+			            WINDOW (
+			                _Position, ABS,
+			                _Position, ABS,
+			                _Products,
+			                ORDERBY (
+			                    [@Sales], DESC,
+			                    DimProduct[ProductID], ASC
+			                )
+			            ),
+			            [@Sales]
+			        )
+			    )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 05 - Product Analytics
+		lineageTag: a3040e70-2ce1-4f1c-9872-932414155570
+
+	measure 'Pareto Cumulative Sales %' =
+			
+			VAR _Position =
+			    SELECTEDVALUE ( ParetoPosition[Position] )
+			VAR _Products =
+			    FILTER (
+			        ADDCOLUMNS (
+			            ALLSELECTED ( DimProduct[ProductID] ),
+			            "@Sales", [Total Sales]
+			        ),
+			        NOT ISBLANK ( [@Sales] )
+			    )
+			VAR _CumulativeSales =
+			    SUMX (
+			        TOPN (
+			            _Position,
+			            _Products,
+			            [@Sales], DESC,
+			            DimProduct[ProductID], ASC
+			        ),
+			        [@Sales]
+			    )
+			RETURN
+			    IF (
+			        _Position <= COUNTROWS ( _Products )
+			            && NOT ISBLANK ( _Position ),
+			        DIVIDE (
+			            _CumulativeSales,
+			            SUMX ( _Products, [@Sales] )
+			        )
+			    )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 05 - Product Analytics
+		lineageTag: a963998b-d170-40ad-a02f-03895c877d67
+
+	column Value
+		isHidden
+		lineageTag: c3a945b7-d79c-4b40-9416-80fb9a334b80
+		isNameInferred
+		sourceColumn: [Value]
+
+	partition 'Measures Claude' = calculated
+		mode: import
+		source = { BLANK() }
+

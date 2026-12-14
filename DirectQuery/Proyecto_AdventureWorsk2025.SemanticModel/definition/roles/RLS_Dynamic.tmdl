@@ -1,0 +1,78 @@
+role RLS_Dynamic
+	modelPermission: read
+
+	tablePermission DimTerritory =
+			VAR CurrentUser = USERPRINCIPALNAME()
+			
+			RETURN
+			    DimTerritory[CountryRegionCode]
+			        IN
+			        SELECTCOLUMNS(
+			            FILTER(
+			                UserSecurity,
+			                UserSecurity[UserEmail] = CurrentUser
+			            ),
+			            "Country", UserSecurity[CountryRegionCode]
+			        )
+
+	tablePermission UserSecurity = [UserEmail] = USERPRINCIPALNAME()
+
+	tablePermission DimCustomer =
+			VAR CurrentUser = USERPRINCIPALNAME()
+			
+			VAR AllowedCountries =
+			    SELECTCOLUMNS(
+			        FILTER(
+			            UserSecurity,
+			            UserSecurity[UserEmail] = CurrentUser
+			        ),
+			        "Country", UserSecurity[CountryRegionCode]
+			    )
+			
+			VAR AllowedTerritories =
+			    SELECTCOLUMNS(
+			        FILTER(
+			            DimTerritory,
+			            DimTerritory[CountryRegionCode] IN AllowedCountries
+			        ),
+			        "Territory", DimTerritory[TerritoryID]
+			    )
+			
+			RETURN
+			    DimCustomer[TerritoryID] IN AllowedTerritories
+
+	tablePermission DimSalesPerson =
+			VAR CurrentUser = USERPRINCIPALNAME()
+			
+			VAR AllowedCountries =
+			    SELECTCOLUMNS(
+			        FILTER(
+			            UserSecurity,
+			            UserSecurity[UserEmail] = CurrentUser
+			        ),
+			        "Country", UserSecurity[CountryRegionCode]
+			    )
+			
+			VAR AllowedTerritories =
+			    SELECTCOLUMNS(
+			        FILTER(
+			            DimTerritory,
+			            DimTerritory[CountryRegionCode] IN AllowedCountries
+			        ),
+			        "Territory", DimTerritory[TerritoryID]
+			    )
+			
+			VAR AllowedSalesPersons =
+			    SELECTCOLUMNS(
+			        FILTER(
+			            FactSales,
+			            FactSales[TerritoryID] IN AllowedTerritories
+			        ),
+			        "SalesPerson", FactSales[SalesPersonID]
+			    )
+			
+			RETURN
+			    DimSalesPerson[SalesPersonID] IN AllowedSalesPersons
+
+	annotation PBI_Id = 02fd3a2310984d388b340ad977c29e9e
+

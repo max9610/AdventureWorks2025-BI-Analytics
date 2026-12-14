@@ -1,0 +1,1101 @@
+createOrReplace
+
+	model Model
+		culture: en-US
+		defaultPowerBIDataSourceVersion: powerBI_V3
+		sourceQueryCulture: en-US
+		valueFilterBehavior: independent
+		dataAccessOptions
+			legacyRedirects
+			returnErrorValuesAsNull
+
+		table DimChannel
+			lineageTag: adbc777a-0d1f-463a-ad37-11ca34b9d7e1
+
+			column OnlineOrderFlag
+				dataType: boolean
+				isHidden
+				formatString: """TRUE"";""TRUE"";""FALSE"""
+				lineageTag: 544db666-4440-4b23-ae4d-2fa4a48e21a3
+				summarizeBy: none
+				sourceColumn: OnlineOrderFlag
+
+				changedProperty = IsHidden
+
+				annotation SummarizationSetBy = Automatic
+
+			column ChannelName
+				dataType: string
+				lineageTag: 20b93073-6c0b-46cd-8d3f-2091c520ad1d
+				summarizeBy: none
+				sourceColumn: ChannelName
+
+				annotation SummarizationSetBy = Automatic
+
+			partition DimChannel = m
+				mode: import
+				queryGroup: '02 - Dimension Tables'
+				source = ```
+						let 
+						    //Crear Tabla de canales de venta
+						    Source=#table(
+						        type table [
+						            OnlineOrderFlag = logical,
+						            ChannelName=text
+						        ],
+						        {
+						            {true,"Online"},
+						            {false,"Offline"}
+						        }
+						    )
+						in Source
+						```
+
+			annotation PBI_NavigationStepName = Navigation
+
+			annotation PBI_ResultType = Table
+
+		table DimCustomer
+			lineageTag: e4c7bb1f-54f0-4b55-9c95-85ca83d105d7
+
+			column CustomerID
+				dataType: int64
+				isHidden
+				formatString: 0
+				lineageTag: 7fab5ca4-30cb-43a2-a220-6820bc76bbf9
+				summarizeBy: none
+				sourceColumn: CustomerID
+
+				changedProperty = IsHidden
+
+				annotation SummarizationSetBy = Automatic
+
+			column AccountNumber
+				dataType: string
+				lineageTag: d6caad0c-16d1-49f5-b3a9-f81396fe24ea
+				summarizeBy: none
+				sourceColumn: AccountNumber
+
+				annotation SummarizationSetBy = Automatic
+
+			column PersonID
+				dataType: int64
+				isHidden
+				formatString: 0
+				lineageTag: 510267ad-fe9d-4a28-8e3a-c83a173dffd9
+				summarizeBy: none
+				sourceColumn: PersonID
+
+				changedProperty = IsHidden
+
+				annotation SummarizationSetBy = Automatic
+
+			column StoreID
+				dataType: int64
+				isHidden
+				formatString: 0
+				lineageTag: 494387b4-52b1-4a9a-8592-dfb7660823ca
+				summarizeBy: none
+				sourceColumn: StoreID
+
+				changedProperty = IsHidden
+
+				annotation SummarizationSetBy = Automatic
+
+			column TerritoryID
+				dataType: int64
+				isHidden
+				formatString: 0
+				lineageTag: 9323c38f-4b00-4061-9795-ea1bebd2f6ea
+				summarizeBy: none
+				sourceColumn: TerritoryID
+
+				changedProperty = IsHidden
+
+				annotation SummarizationSetBy = Automatic
+
+			column CustomerType
+				dataType: string
+				lineageTag: cc9a07fd-f688-426a-8c0f-2a867eeff7dc
+				summarizeBy: none
+				sourceColumn: CustomerType
+
+				annotation SummarizationSetBy = Automatic
+
+			column CustomerName
+				dataType: string
+				lineageTag: ef282d3f-7ead-438f-82d5-5d983ff91bc6
+				summarizeBy: none
+				sourceColumn: CustomerName
+
+				annotation SummarizationSetBy = Automatic
+
+			partition DimCustomer = m
+				mode: import
+				queryGroup: '02 - Dimension Tables'
+				source =
+						let
+						    Source = Sql.Database(pServer, pDatabase),
+						    BI_DimCustomer = Source{[Schema="BI",Item="DimCustomer"]}[Data]
+						in
+						    BI_DimCustomer
+
+			annotation PBI_NavigationStepName = Navigation
+
+			annotation PBI_ResultType = Table
+
+		table DimDate
+			lineageTag: d6341c26-838d-47e1-b98f-1209402a8527
+			dataCategory: Time
+
+			column Date
+				dataType: dateTime
+				isKey
+				formatString: Long Date
+				lineageTag: de38b066-83d2-4a1a-baf3-055f029f574e
+				summarizeBy: none
+				sourceColumn: Date
+
+				annotation SummarizationSetBy = Automatic
+
+				annotation UnderlyingDateTimeDataType = Date
+
+			column Year
+				dataType: int64
+				formatString: 0
+				lineageTag: 5f8cec1e-0212-4fc1-b50d-e80a7bcd409e
+				summarizeBy: none
+				sourceColumn: Year
+
+				annotation SummarizationSetBy = Automatic
+
+			column MonthNumber
+				dataType: int64
+				isHidden
+				formatString: 0
+				lineageTag: 37299bec-01bf-4a22-ad45-609bf043b08c
+				summarizeBy: none
+				sourceColumn: MonthNumber
+
+				changedProperty = IsHidden
+
+				annotation SummarizationSetBy = Automatic
+
+			column MonthName
+				dataType: string
+				lineageTag: 572077d5-9ac9-41d2-b6ba-95d7fc96cb5c
+				summarizeBy: none
+				sourceColumn: MonthName
+				sortByColumn: MonthNumber
+
+				changedProperty = SortByColumn
+
+				annotation SummarizationSetBy = Automatic
+
+			column MonthShort
+				dataType: string
+				lineageTag: 641db002-dc63-48cd-8d1b-7145679d14d4
+				summarizeBy: none
+				sourceColumn: MonthShort
+				sortByColumn: MonthNumber
+
+				changedProperty = SortByColumn
+
+				annotation SummarizationSetBy = Automatic
+
+			column QuarterNumber
+				dataType: int64
+				isHidden
+				formatString: 0
+				lineageTag: 63f6a783-19a0-484b-acfd-a857be42f14b
+				summarizeBy: none
+				sourceColumn: QuarterNumber
+
+				changedProperty = IsHidden
+
+				annotation SummarizationSetBy = Automatic
+
+			column Quarter
+				dataType: string
+				lineageTag: d6ddba97-03bd-4cb0-b734-3156f922e6e6
+				summarizeBy: none
+				sourceColumn: Quarter
+				sortByColumn: QuarterNumber
+
+				changedProperty = SortByColumn
+
+				annotation SummarizationSetBy = Automatic
+
+			column YearMonth
+				dataType: string
+				lineageTag: c5a894ba-e15a-4c90-85e5-6eb8dea60094
+				summarizeBy: none
+				sourceColumn: YearMonth
+				sortByColumn: YearMonthSort
+
+				changedProperty = SortByColumn
+
+				annotation SummarizationSetBy = Automatic
+
+			column YearMonthSort
+				dataType: int64
+				isHidden
+				formatString: 0
+				lineageTag: 6a7ac12b-a8e5-4fd9-8a97-8457c64596b2
+				summarizeBy: none
+				sourceColumn: YearMonthSort
+
+				changedProperty = IsHidden
+
+				annotation SummarizationSetBy = Automatic
+
+			column WeekNumber
+				dataType: int64
+				formatString: 0
+				lineageTag: f7aff1e6-527b-49f7-ac91-2495a3cdfbae
+				summarizeBy: none
+				sourceColumn: WeekNumber
+
+				annotation SummarizationSetBy = Automatic
+
+			column Day
+				dataType: int64
+				formatString: 0
+				lineageTag: 718af166-a290-4afd-943c-cb26ae780edc
+				summarizeBy: none
+				sourceColumn: Day
+
+				annotation SummarizationSetBy = Automatic
+
+			column DayOfWeekNumber
+				dataType: int64
+				isHidden
+				formatString: 0
+				lineageTag: 57212658-99d6-4bdd-b650-9d084b95e208
+				summarizeBy: none
+				sourceColumn: DayOfWeekNumber
+
+				changedProperty = IsHidden
+
+				annotation SummarizationSetBy = Automatic
+
+			column DayName
+				dataType: string
+				lineageTag: c59c6114-141a-42f3-88ee-0d30f9fb9278
+				summarizeBy: none
+				sourceColumn: DayName
+				sortByColumn: DayOfWeekNumber
+
+				changedProperty = SortByColumn
+
+				annotation SummarizationSetBy = Automatic
+
+			column IsWeekend
+				dataType: boolean
+				formatString: """TRUE"";""TRUE"";""FALSE"""
+				lineageTag: 8049958b-bbba-43ba-9609-616e7c053cfd
+				summarizeBy: none
+				sourceColumn: IsWeekend
+
+				annotation SummarizationSetBy = Automatic
+
+			partition DimDate = m
+				mode: import
+				queryGroup: '02 - Dimension Tables'
+				source =
+						let
+						    StartDate=#date(2022,1,1),
+						    EndDate=#date(2026,12,31),
+						    DayCount=Duration.Days(EndDate-StartDate)+1,
+						    DateList=List.Dates(
+						        StartDate,
+						        DayCount,
+						        #duration(1,0,0,0)
+						    ),
+						    DateTable=Table.FromList(
+						        DateList,
+						        Splitter.SplitByNothing(),
+						        {"Date"}
+						    ),
+						    #"Changed Type"=Table.TransformColumnTypes(
+						        DateTable,
+						        {{"Date",type date}}
+						    ),
+						    #"Added Year"=Table.AddColumn(
+						        #"Changed Type",
+						        "Year",
+						        each Date.Year([Date]),
+						        Int64.Type
+						    ),
+						    #"Added Month Number"=Table.AddColumn(
+						        #"Added Year",
+						        "MonthNumber",
+						        each Date.Month([Date]),
+						        Int64.Type
+						    ),
+						    #"Added Month Name"=Table.AddColumn(
+						        #"Added Month Number",
+						        "MonthName",
+						        each Date.MonthName([Date],"en-US"),
+						        type text
+						    ),
+						        // Nombre abreviado del mes
+						    #"Added Short Month" = Table.AddColumn(
+						        #"Added Month Name",
+						        "MonthShort",
+						        each Date.ToText([Date], "MMM", "en-US"),
+						        type text
+						    ),
+						
+						    // Número de trimestre
+						    #"Added Quarter Number" = Table.AddColumn(
+						        #"Added Short Month",
+						        "QuarterNumber",
+						        each Date.QuarterOfYear([Date]),
+						        Int64.Type
+						    ),
+						
+						    // Nombre del trimestre
+						    #"Added Quarter" = Table.AddColumn(
+						        #"Added Quarter Number",
+						        "Quarter",
+						        each "Q" & Text.From([QuarterNumber]),
+						        type text
+						    ),
+						
+						    // Año y mes
+						    #"Added Year Month" = Table.AddColumn(
+						        #"Added Quarter",
+						        "YearMonth",
+						        each Date.ToText([Date], "yyyy-MM"),
+						        type text
+						    ),
+						
+						    // Orden cronológico de YearMonth
+						    #"Added Year Month Sort" = Table.AddColumn(
+						        #"Added Year Month",
+						        "YearMonthSort",
+						        each [Year] * 100 + [MonthNumber],
+						        Int64.Type
+						    ),
+						
+						    // Número de semana (inicio en lunes)
+						    #"Added Week Number" = Table.AddColumn(
+						        #"Added Year Month Sort",
+						        "WeekNumber",
+						        each Date.WeekOfYear([Date], Day.Monday),
+						        Int64.Type
+						    ),
+						
+						    // Día del mes
+						    #"Added Day" = Table.AddColumn(
+						        #"Added Week Number",
+						        "Day",
+						        each Date.Day([Date]),
+						        Int64.Type
+						    ),
+						
+						    // Número del día de la semana
+						    #"Added Day Number" = Table.AddColumn(
+						        #"Added Day",
+						        "DayOfWeekNumber",
+						        each Date.DayOfWeek([Date], Day.Monday) + 1,
+						        Int64.Type
+						    ),
+						
+						    // Nombre del día
+						    #"Added Day Name" = Table.AddColumn(
+						        #"Added Day Number",
+						        "DayName",
+						        each Date.DayOfWeekName([Date], "en-US"),
+						        type text
+						    ),
+						
+						    // Identifica fines de semana
+						    #"Added Weekend" = Table.AddColumn(
+						        #"Added Day Name",
+						        "IsWeekend",
+						        each [DayOfWeekNumber] >= 6,
+						        type logical
+						    )
+						in
+						    #"Added Weekend"
+
+			annotation PBI_NavigationStepName = Navigation
+
+			annotation PBI_ResultType = Table
+
+		table DimProduct
+			lineageTag: 6c303c70-d5b5-4579-9720-d11b4c4baa3d
+
+			column ProductID
+				dataType: int64
+				isHidden
+				formatString: 0
+				lineageTag: d17930b6-b8be-4c8f-a5d3-e3dc1ca42a31
+				summarizeBy: none
+				sourceColumn: ProductID
+
+				changedProperty = IsHidden
+
+				annotation SummarizationSetBy = User
+
+			column ProductName
+				dataType: string
+				lineageTag: 22c3066b-f673-4e98-aad5-91fad74f7861
+				summarizeBy: none
+				sourceColumn: ProductName
+
+				annotation SummarizationSetBy = Automatic
+
+			column ProductNumber
+				dataType: string
+				lineageTag: 0d8e99e3-09db-44b0-8876-8abf25d952e7
+				summarizeBy: none
+				sourceColumn: ProductNumber
+
+				annotation SummarizationSetBy = Automatic
+
+			column Category
+				dataType: string
+				lineageTag: 83fd350f-56e7-400c-aa52-2ad51ee82f98
+				summarizeBy: none
+				sourceColumn: Category
+
+				annotation SummarizationSetBy = Automatic
+
+			column Subcategory
+				dataType: string
+				lineageTag: ee89dddd-1d01-4f13-8d34-e70355272fb3
+				summarizeBy: none
+				sourceColumn: Subcategory
+
+				annotation SummarizationSetBy = Automatic
+
+			column Color
+				dataType: string
+				lineageTag: a86f5f02-614d-41af-9fec-10c603ab5283
+				summarizeBy: none
+				sourceColumn: Color
+
+				annotation SummarizationSetBy = Automatic
+
+			column Size
+				dataType: string
+				lineageTag: ce2d9fbb-3d8e-4d69-8c22-b8722d238cd8
+				summarizeBy: none
+				sourceColumn: Size
+
+				annotation SummarizationSetBy = Automatic
+
+			column Weight
+				dataType: double
+				lineageTag: d6f63aa8-fff2-4f62-89fa-d8daa207fb88
+				summarizeBy: none
+				sourceColumn: Weight
+
+				annotation SummarizationSetBy = User
+
+				annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+			column Class
+				dataType: string
+				lineageTag: 1cb8c6b6-e751-4d5f-945b-b6e80d3d8058
+				summarizeBy: none
+				sourceColumn: Class
+
+				annotation SummarizationSetBy = Automatic
+
+			column Style
+				dataType: string
+				lineageTag: b55264f3-bc98-4610-a757-c2b913ff5169
+				summarizeBy: none
+				sourceColumn: Style
+
+				annotation SummarizationSetBy = Automatic
+
+			column StandardCost
+				dataType: decimal
+				formatString: "XDR"#,0.###############;-"XDR"#,0.###############;"XDR"#,0.###############
+				lineageTag: 68ec999e-7793-4e2e-9598-33e4f0679243
+				summarizeBy: none
+				sourceColumn: StandardCost
+
+				annotation SummarizationSetBy = User
+
+				annotation PBI_FormatHint = {"currencyCulture":"es-419"}
+
+			column ListPrice
+				dataType: decimal
+				formatString: "XDR"#,0.###############;-"XDR"#,0.###############;"XDR"#,0.###############
+				lineageTag: adfd44aa-6a29-482c-afea-f581ee81be0b
+				summarizeBy: none
+				sourceColumn: ListPrice
+
+				annotation SummarizationSetBy = User
+
+				annotation PBI_FormatHint = {"currencyCulture":"es-419"}
+
+			column SellStartDate
+				dataType: dateTime
+				formatString: Long Date
+				lineageTag: 665b5d83-6012-4cb3-a040-663280eb67af
+				summarizeBy: none
+				sourceColumn: SellStartDate
+
+				annotation SummarizationSetBy = Automatic
+
+				annotation UnderlyingDateTimeDataType = Date
+
+			column SellEndDate
+				dataType: dateTime
+				formatString: Long Date
+				lineageTag: 9b7fb93a-4254-403b-88ad-20efa5a4ce09
+				summarizeBy: none
+				sourceColumn: SellEndDate
+
+				annotation SummarizationSetBy = Automatic
+
+				annotation UnderlyingDateTimeDataType = Date
+
+			column DiscontinuedDate
+				dataType: dateTime
+				formatString: Long Date
+				lineageTag: 6f56a2f2-51cd-47c0-b2ad-3f6769ad4f0d
+				summarizeBy: none
+				sourceColumn: DiscontinuedDate
+
+				annotation SummarizationSetBy = Automatic
+
+				annotation UnderlyingDateTimeDataType = Date
+
+			partition DimProduct = m
+				mode: import
+				queryGroup: '02 - Dimension Tables'
+				source =
+						let
+						    Source = Sql.Database(pServer, pDatabase),
+						    BI_DimProduct = Source{[Schema="BI",Item="DimProduct"]}[Data]
+						in
+						    BI_DimProduct
+
+			annotation PBI_NavigationStepName = Navigation
+
+			annotation PBI_ResultType = Table
+
+		table DimSalesPerson
+			lineageTag: 98cda949-5c3f-462d-a3cc-195ff1eeca19
+
+			column SalesPersonID
+				dataType: int64
+				isHidden
+				formatString: 0
+				lineageTag: 721954d2-6b2e-40ee-8bff-4cae2be209e2
+				summarizeBy: none
+				sourceColumn: SalesPersonID
+
+				changedProperty = IsHidden
+
+				annotation SummarizationSetBy = Automatic
+
+			column SalesPersonName
+				dataType: string
+				lineageTag: 658ca967-48d0-43c7-940d-e3b4bf98d5eb
+				summarizeBy: none
+				sourceColumn: SalesPersonName
+
+				annotation SummarizationSetBy = Automatic
+
+			column JobTitle
+				dataType: string
+				lineageTag: e246be24-d89b-451f-8d7d-647bdbf59f7e
+				summarizeBy: none
+				sourceColumn: JobTitle
+
+				annotation SummarizationSetBy = Automatic
+
+			column HireDate
+				dataType: dateTime
+				formatString: Long Date
+				lineageTag: 689a5fc0-97ce-4057-992d-b46ef970ad5c
+				summarizeBy: none
+				sourceColumn: HireDate
+
+				annotation SummarizationSetBy = Automatic
+
+				annotation UnderlyingDateTimeDataType = Date
+
+			column TerritoryID
+				dataType: int64
+				isHidden
+				formatString: 0
+				lineageTag: 505764bd-4901-416b-8460-269077d8f0a3
+				summarizeBy: none
+				sourceColumn: TerritoryID
+
+				changedProperty = IsHidden
+
+				annotation SummarizationSetBy = Automatic
+
+			column SalesQuota
+				dataType: decimal
+				formatString: "XDR"#,0.###############;-"XDR"#,0.###############;"XDR"#,0.###############
+				lineageTag: 8da8e1cc-2745-4ebc-9f6b-c7864f4b556d
+				summarizeBy: none
+				sourceColumn: SalesQuota
+
+				annotation SummarizationSetBy = Automatic
+
+				annotation PBI_FormatHint = {"currencyCulture":"es-419"}
+
+			column Bonus
+				dataType: decimal
+				formatString: "XDR"#,0.###############;-"XDR"#,0.###############;"XDR"#,0.###############
+				lineageTag: c6fc0cd6-dc0a-4ce1-8cc0-aae3624dd9d6
+				summarizeBy: none
+				sourceColumn: Bonus
+
+				annotation SummarizationSetBy = Automatic
+
+				annotation PBI_FormatHint = {"currencyCulture":"es-419"}
+
+			column CommissionPct
+				dataType: double
+				lineageTag: 4aff2ee7-27f7-47bc-b076-7504cf13027c
+				summarizeBy: none
+				sourceColumn: CommissionPct
+
+				annotation SummarizationSetBy = Automatic
+
+				annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+			partition DimSalesPerson = m
+				mode: import
+				queryGroup: '02 - Dimension Tables'
+				source =
+						let
+						    Source = Sql.Database(pServer, pDatabase),
+						    BI_DimSalesPerson = Source{[Schema="BI",Item="DimSalesPerson"]}[Data],
+						    #"Changed Type" = Table.TransformColumnTypes(BI_DimSalesPerson,{{"CommissionPct", type number}})
+						in
+						    #"Changed Type"
+
+			annotation PBI_NavigationStepName = Navigation
+
+			annotation PBI_ResultType = Table
+
+		table DimTerritory
+			lineageTag: 5b56d7b2-42e3-4ff2-ad0d-e182b9dcf271
+
+			column TerritoryID
+				dataType: int64
+				formatString: 0
+				lineageTag: ca88a37f-8504-4664-a2ec-59a72c976c00
+				summarizeBy: none
+				sourceColumn: TerritoryID
+
+				annotation SummarizationSetBy = Automatic
+
+			column TerritoryName
+				dataType: string
+				lineageTag: 0096188c-1f6e-4942-a9a2-538ed4809237
+				summarizeBy: none
+				sourceColumn: TerritoryName
+
+				annotation SummarizationSetBy = Automatic
+
+			column CountryRegionCode
+				dataType: string
+				lineageTag: be8510d5-3587-47f5-982b-ae54848e27ab
+				summarizeBy: none
+				sourceColumn: CountryRegionCode
+
+				annotation SummarizationSetBy = Automatic
+
+			column CountryName
+				dataType: string
+				lineageTag: f269d370-e3d2-41cb-9a69-78f8cedad000
+				summarizeBy: none
+				sourceColumn: CountryName
+
+				annotation SummarizationSetBy = Automatic
+
+			column TerritoryGroup
+				dataType: string
+				lineageTag: 2643c182-3203-46ba-a1b0-9738cb98980f
+				summarizeBy: none
+				sourceColumn: TerritoryGroup
+
+				annotation SummarizationSetBy = Automatic
+
+			partition DimTerritory = m
+				mode: import
+				queryGroup: '02 - Dimension Tables'
+				source =
+						let
+						    Source =Sql.Database(pServer, pDatabase),
+						    BI_DimTerritory = Source{[Schema="BI",Item="DimTerritory"]}[Data]
+						in
+						    BI_DimTerritory
+
+			annotation PBI_NavigationStepName = Navigation
+
+			annotation PBI_ResultType = Table
+
+		table FactSales
+			lineageTag: 6ff6fac9-ccdc-44ff-8a21-3309475f0a5d
+
+			column SalesOrderDetailID
+				dataType: int64
+				isHidden
+				formatString: 0
+				lineageTag: e0eeab4e-0938-44c4-ac4f-b8e4769b15aa
+				summarizeBy: count
+				sourceColumn: SalesOrderDetailID
+
+				changedProperty = IsHidden
+
+				annotation SummarizationSetBy = Automatic
+
+			column SalesOrderID
+				dataType: int64
+				formatString: 0
+				lineageTag: 12ff0561-8b51-4eb8-99d9-b9580916f485
+				summarizeBy: none
+				sourceColumn: SalesOrderID
+
+				annotation SummarizationSetBy = User
+
+			column OrderDate
+				dataType: dateTime
+				formatString: Long Date
+				lineageTag: bb42fd5e-0d9e-470a-b7d4-89fdc4e116b4
+				summarizeBy: none
+				sourceColumn: OrderDate
+
+				annotation SummarizationSetBy = Automatic
+
+				annotation UnderlyingDateTimeDataType = Date
+
+			column DueDate
+				dataType: dateTime
+				formatString: Long Date
+				lineageTag: 69638f79-d1c7-4f18-a527-a2a1bfcdcb84
+				summarizeBy: none
+				sourceColumn: DueDate
+
+				annotation SummarizationSetBy = Automatic
+
+				annotation UnderlyingDateTimeDataType = Date
+
+			column ShipDate
+				dataType: dateTime
+				formatString: Long Date
+				lineageTag: a174427c-cde5-4d55-adab-8bf32aa59af6
+				summarizeBy: none
+				sourceColumn: ShipDate
+
+				annotation SummarizationSetBy = Automatic
+
+				annotation UnderlyingDateTimeDataType = Date
+
+			column CustomerID
+				dataType: int64
+				isHidden
+				formatString: 0
+				lineageTag: c5abab2a-24b3-49f8-8df7-b1a50a43e701
+				summarizeBy: none
+				sourceColumn: CustomerID
+
+				changedProperty = IsHidden
+
+				annotation SummarizationSetBy = User
+
+			column ProductID
+				dataType: int64
+				isHidden
+				formatString: 0
+				lineageTag: 3caf1430-7120-4f5d-867b-2c55ff6b1aa6
+				summarizeBy: none
+				sourceColumn: ProductID
+
+				changedProperty = IsHidden
+
+				annotation SummarizationSetBy = User
+
+			column TerritoryID
+				dataType: int64
+				isHidden
+				formatString: 0
+				lineageTag: 1c9657b5-03db-4475-a066-6f8a2f1c428e
+				summarizeBy: none
+				sourceColumn: TerritoryID
+
+				changedProperty = IsHidden
+
+				annotation SummarizationSetBy = User
+
+			column SalesPersonID
+				dataType: int64
+				isHidden
+				formatString: 0
+				lineageTag: 2a3974c8-5bb7-45e7-9046-627f0be8c669
+				summarizeBy: none
+				sourceColumn: SalesPersonID
+
+				changedProperty = IsHidden
+
+				annotation SummarizationSetBy = User
+
+			column OnlineOrderFlag
+				dataType: boolean
+				isHidden
+				formatString: """TRUE"";""TRUE"";""FALSE"""
+				lineageTag: 2738e574-5c53-438c-bcc8-fa6b4af4c8c6
+				summarizeBy: none
+				sourceColumn: OnlineOrderFlag
+
+				changedProperty = IsHidden
+
+				annotation SummarizationSetBy = Automatic
+
+			column OrderQty
+				dataType: int64
+				formatString: 0
+				lineageTag: 24eb1697-e61e-44c6-9a55-f9160f16436b
+				summarizeBy: sum
+				sourceColumn: OrderQty
+
+				annotation SummarizationSetBy = Automatic
+
+			column UnitPrice
+				dataType: decimal
+				formatString: "XDR"#,0.###############;-"XDR"#,0.###############;"XDR"#,0.###############
+				lineageTag: 271bc82f-9446-4810-98eb-8d2b4fa73b7e
+				summarizeBy: none
+				sourceColumn: UnitPrice
+
+				annotation SummarizationSetBy = User
+
+				annotation PBI_FormatHint = {"currencyCulture":"es-419"}
+
+			column UnitPriceDiscount
+				dataType: double
+				lineageTag: 3510aa47-e1ea-4031-8967-0992cc5cb4ac
+				summarizeBy: none
+				sourceColumn: UnitPriceDiscount
+
+				annotation SummarizationSetBy = User
+
+				annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+			column GrossSales
+				dataType: double
+				lineageTag: 6bc8b4ef-70bd-49cb-beec-b2a216d5e80f
+				summarizeBy: sum
+				sourceColumn: GrossSales
+
+				annotation SummarizationSetBy = Automatic
+
+				annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+			column DiscountAmount
+				dataType: double
+				lineageTag: dac7d67b-c951-43c3-b421-385f34f386a5
+				summarizeBy: sum
+				sourceColumn: DiscountAmount
+
+				annotation SummarizationSetBy = Automatic
+
+				annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+			column NetSales
+				dataType: double
+				lineageTag: 7a2d7148-2953-44a7-8eae-adf107aa9cd0
+				summarizeBy: sum
+				sourceColumn: NetSales
+
+				annotation SummarizationSetBy = Automatic
+
+				annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+			partition FactSales = m
+				mode: import
+				queryGroup: '01 - Fact Tables'
+				source =
+						let
+						    // Conexión mediante parámetros dinámicos
+						    Source = Sql.Database(pServer, pDatabase),
+						
+						    // Selecciona la vista FactSales del esquema BI
+						    FactSales = Source{
+						        [Schema="BI", Item="FactSales"]
+						    }[Data],
+						    #"Changed Type" = Table.TransformColumnTypes(FactSales,{{"OrderQty", Int64.Type}, {"UnitPriceDiscount", type number}, {"GrossSales", type number}, {"DiscountAmount", type number}})
+						
+						// Devuelve los datos de la vista seleccionada
+						in
+						    #"Changed Type"
+
+			annotation PBI_NavigationStepName = Navigation
+
+			annotation PBI_ResultType = Table
+
+		table _Measures
+			lineageTag: 061c8907-c17a-4c93-bcef-db5fc2af3595
+
+			measure 'Total Sales' = SUM(FactSales[NetSales])
+				formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+				lineageTag: 13ca42d6-6bc7-4b8c-b046-90b179349c98
+
+			measure 'Gross Sales' = SUM(FactSales[GrossSales])
+				formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+				lineageTag: 5b21d7ab-37ab-4499-aaf8-8fc472c4c2e6
+
+			measure 'Total Discount' = SUM(FactSales[DiscountAmount])
+				formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+				lineageTag: 06d9f10d-e20e-43d8-a9d0-c6fa8f1ba8da
+
+			measure 'Discount %' = DIVIDE([Total Discount],[Gross Sales],BLANK())
+				formatString: 0.00\ %;-0.00\ %;0.00\ %
+				lineageTag: 113bab07-a799-4ec2-bd2e-fff0e5f5ea9a
+
+			measure 'Total Units' = SUM(FactSales[OrderQty])
+				formatString: 0
+				lineageTag: d0dae18f-191a-449b-8ccd-0a14ae71bf68
+
+			measure 'Total Orders' = DISTINCTCOUNT(FactSales[SalesOrderID])
+				formatString: 0
+				lineageTag: 9068f94e-95d7-4cd2-a189-ca967c9c1045
+
+			measure 'Average Order Value' = DIVIDE([Total Sales],[Total Orders],BLANK())
+				formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+				lineageTag: 3bec3621-b2b1-4cdd-8ba7-897264c4b6ce
+
+			measure 'Units Per Order' = DIVIDE([Total Units],[Total Orders],BLANK())
+				formatString: 0.00
+				lineageTag: d491f067-6c68-4c0d-a684-33d33934ad7d
+
+			measure 'Total Customers' = DISTINCTCOUNT(FactSales[CustomerID])
+				formatString: 0
+				lineageTag: 042585bd-0306-48c3-8685-2e908ee984f9
+
+			measure 'Products Sold' = DISTINCTCOUNT(FactSales[ProductID])
+				formatString: 0
+				lineageTag: 26c5dbf6-b96f-43fe-b6a7-b8a01ad388ae
+
+			column Value
+				isHidden
+				formatString: 0
+				lineageTag: 0a7b4cd8-6fc2-4a4d-b465-a980de2b7fce
+				summarizeBy: sum
+				isNameInferred
+				sourceColumn: [Value]
+
+				annotation SummarizationSetBy = Automatic
+
+			partition _Measures = calculated
+				mode: import
+				source = {BLANK()}
+
+			annotation PBI_Id = 5cb481227f7c420d9dbab2949ee62764
+
+		relationship AutoDetected_ba1b97e5-d5b0-4f33-8b3d-b8899e1c8b19
+			fromColumn: FactSales.CustomerID
+			toColumn: DimCustomer.CustomerID
+
+		relationship AutoDetected_2b5c2c23-9211-4cc9-a149-74af97261687
+			fromColumn: FactSales.ProductID
+			toColumn: DimProduct.ProductID
+
+		relationship AutoDetected_44c75567-edc0-4af6-ace7-d49df11ef4d6
+			fromColumn: FactSales.SalesPersonID
+			toColumn: DimSalesPerson.SalesPersonID
+
+		relationship 9e7d67b9-e7ea-5d04-5df0-62015580fc8c
+			fromColumn: FactSales.OrderDate
+			toColumn: DimDate.Date
+
+		relationship fd0a4b89-1df8-183b-1e96-3056d58e2305
+			fromColumn: FactSales.TerritoryID
+			toColumn: DimTerritory.TerritoryID
+
+		relationship 398e4ce7-8e69-0baa-3d10-28db1999bb96
+			fromColumn: FactSales.OnlineOrderFlag
+			toColumn: DimChannel.OnlineOrderFlag
+
+		cultureInfo en-US
+
+		expression pServer = "localhost" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+			lineageTag: 43aacb91-5189-43f9-8acd-fa939fe81f7f
+			queryGroup: '03 - Parameters'
+
+			annotation PBI_NavigationStepName = Navigation
+
+			annotation PBI_ResultType = Text
+
+		expression pDatabase = "AdventureWorks2025" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+			lineageTag: 1d07aaca-0068-4dee-baec-e1ed0f7beba1
+			queryGroup: '03 - Parameters'
+
+			annotation PBI_NavigationStepName = Navigation
+
+			annotation PBI_ResultType = Text
+
+		expression Test_QueryFolding =
+				let
+				    // Conexión mediante parámetros dinámicos
+				    Source = Sql.Database(pServer, pDatabase),
+				
+				    // Selecciona la vista FactSales del esquema BI
+				    FactSales = Source{
+				        [Schema="BI", Item="FactSales"]
+				    }[Data],
+				    #"Filtered Rows"=Table.SelectRows(
+				        FactSales,
+				        each[OrderQty]>=5
+				        and [OrderDate]>=#date(2024,1,1)
+				    ),
+				    #"Sorted Rows"=Table.Sort(
+				        #"Filtered Rows",
+				        {{"NetSales",Order.Descending}}
+				    ),
+				    #"Added Column"=Table.AddColumn(
+				        #"Sorted Rows",
+				        "SalesWithTax",
+				        each[NetSales]*1.16,
+				        type number
+				    )
+				
+				// Devuelve los datos de la vista seleccionada
+				in
+				    #"Added Column"
+			lineageTag: 3c36b036-c84b-4043-9a35-903af7c806c3
+			queryGroup: '04 - Learning & Testing'
+
+			annotation PBI_NavigationStepName = Navigation
+
+			annotation PBI_ResultType = Table
+
+		queryGroup '01 - Fact Tables'
+
+			annotation PBI_QueryGroupOrder = 0
+
+		queryGroup '02 - Dimension Tables'
+
+			annotation PBI_QueryGroupOrder = 1
+
+		queryGroup '03 - Parameters'
+
+			annotation PBI_QueryGroupOrder = 2
+
+		queryGroup '04 - Learning & Testing'
+
+			annotation PBI_QueryGroupOrder = 3
+
+		annotation __PBI_TimeIntelligenceEnabled = 0
+
+		annotation PBI_QueryOrder = ["DimChannel","DimCustomer","DimDate","DimProduct","DimSalesPerson","DimTerritory","FactSales","pServer","pDatabase","Test_QueryFolding"]
+
+		annotation PBI_ProTooling = ["TMDLView_Desktop"]
+

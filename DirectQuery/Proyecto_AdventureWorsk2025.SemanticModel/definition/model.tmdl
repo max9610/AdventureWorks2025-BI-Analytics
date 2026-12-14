@@ -1,0 +1,52 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup '01 - Fact Tables'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup '02 - Dimension Tables'
+
+	annotation PBI_QueryGroupOrder = 1
+
+queryGroup '03 - Parameters'
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup '04 - Learning & Testing'
+
+	annotation PBI_QueryGroupOrder = 3
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DimChannel","DimCustomer","DimDate","DimProduct","DimSalesPerson","DimTerritory","FactSales","pServer","pDatabase","Test_QueryFolding","UserSecurity"]
+
+annotation PBI_ProTooling = ["TMDLView_Desktop","MCP-PBIModeling","DevMode","TMDL-Extension"]
+
+annotation __TEdtr = 1
+
+annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":[]}
+
+annotation BestPracticeAnalyzer_ExternalRuleFiles = ["https://raw.githubusercontent.com/microsoft/Analysis-Services/master/BestPracticeRules/BPARules.json"]
+
+ref table DimChannel
+ref table DimCustomer
+ref table DimDate
+ref table DimProduct
+ref table DimSalesPerson
+ref table DimTerritory
+ref table FactSales
+ref table _Measures
+ref table UserSecurity
+ref table ParetoPosition
+
+ref role RLS_Dynamic
+
+ref cultureInfo en-US
+

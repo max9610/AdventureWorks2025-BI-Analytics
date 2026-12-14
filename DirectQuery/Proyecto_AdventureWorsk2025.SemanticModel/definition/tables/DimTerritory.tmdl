@@ -1,0 +1,66 @@
+/// Sales territory dimension (SQL Server source, BI.DimTerritory): territory, country and geographic group. Related to FactSales by TerritoryID.
+table DimTerritory
+	lineageTag: 5b56d7b2-42e3-4ff2-ad0d-e182b9dcf271
+
+	column TerritoryID
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: ca88a37f-8504-4664-a2ec-59a72c976c00
+		summarizeBy: none
+		sourceColumn: TerritoryID
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Sales territory name (10 territories; the United States is split into Northwest, Northeast, Central, Southwest and Southeast). Used in the report slicer.
+	column TerritoryName
+		dataType: string
+		lineageTag: 0096188c-1f6e-4942-a9a2-538ed4809237
+		summarizeBy: none
+		sourceColumn: TerritoryName
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Two-letter country code (US, CA, FR, DE, AU, GB); maps 1:1 to CountryName.
+	column CountryRegionCode
+		dataType: string
+		lineageTag: be8510d5-3587-47f5-982b-ae54848e27ab
+		summarizeBy: none
+		sourceColumn: CountryRegionCode
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Name of the country the sales territory belongs to.
+	column CountryName
+		dataType: string
+		lineageTag: f269d370-e3d2-41cb-9a69-78f8cedad000
+		summarizeBy: none
+		sourceColumn: CountryName
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Geographic grouping of the territory: North America, Europe or Pacific.
+	column TerritoryGroup
+		dataType: string
+		lineageTag: 2643c182-3203-46ba-a1b0-9738cb98980f
+		summarizeBy: none
+		sourceColumn: TerritoryGroup
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimTerritory = m
+		mode: dual
+		queryGroup: '02 - Dimension Tables'
+		source =
+				let
+				    Source =Sql.Database(pServer, pDatabase),
+				    BI_DimTerritory = Source{[Schema="BI",Item="DimTerritory"]}[Data]
+				in
+				    BI_DimTerritory
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,180 @@
+/// Date table generated in Power Query: one row per day from 2022-01-01 to 2026-12-31, with month and day names in English. Marked as date table; active relationship with FactSales[OrderDate] and inactive relationships with ShipDate and DueDate.
+table DimDate
+	lineageTag: d6341c26-838d-47e1-b98f-1209402a8527
+	dataCategory: Time
+
+	/// Daily date (2022-01-01 to 2026-12-31). Key of the date table; related to FactSales[OrderDate] (active relationship) and to ShipDate and DueDate (inactive relationships).
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: mm/dd/yyyy
+		lineageTag: de38b066-83d2-4a1a-baf3-055f029f574e
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Calendar year of the date.
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 5f8cec1e-0212-4fc1-b50d-e80a7bcd409e
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNumber
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 37299bec-01bf-4a22-ad45-609bf043b08c
+		summarizeBy: none
+		sourceColumn: MonthNumber
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Full month name in English (January–December). Sorted by MonthNumber.
+	column MonthName
+		dataType: string
+		lineageTag: 572077d5-9ac9-41d2-b6ba-95d7fc96cb5c
+		summarizeBy: none
+		sourceColumn: MonthName
+		sortByColumn: MonthNumber
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Abbreviated month name in English (Jan–Dec). Sorted by MonthNumber.
+	column MonthShort
+		dataType: string
+		lineageTag: 641db002-dc63-48cd-8d1b-7145679d14d4
+		summarizeBy: none
+		sourceColumn: MonthShort
+		sortByColumn: MonthNumber
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column QuarterNumber
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 63f6a783-19a0-484b-acfd-a857be42f14b
+		summarizeBy: none
+		sourceColumn: QuarterNumber
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Calendar quarter in Q1–Q4 format. Sorted by QuarterNumber.
+	column Quarter
+		dataType: string
+		lineageTag: d6ddba97-03bd-4cb0-b734-3156f922e6e6
+		summarizeBy: none
+		sourceColumn: Quarter
+		sortByColumn: QuarterNumber
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Year and month in yyyy-MM format. Sorted by YearMonthSort.
+	column YearMonth
+		dataType: string
+		lineageTag: c5a894ba-e15a-4c90-85e5-6eb8dea60094
+		summarizeBy: none
+		sourceColumn: YearMonth
+		sortByColumn: YearMonthSort
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearMonthSort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6a7ac12b-a8e5-4fd9-8a97-8457c64596b2
+		summarizeBy: none
+		sourceColumn: YearMonthSort
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Week number of the year with weeks starting on Monday (Power Query Date.WeekOfYear). Week 1 contains January 1; this is not the ISO week.
+	column WeekNumber
+		dataType: int64
+		formatString: 0
+		lineageTag: f7aff1e6-527b-49f7-ac91-2495a3cdfbae
+		summarizeBy: none
+		sourceColumn: WeekNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Day of the month (1–31).
+	column Day
+		dataType: int64
+		formatString: 0
+		lineageTag: 718af166-a290-4afd-943c-cb26ae780edc
+		summarizeBy: none
+		sourceColumn: Day
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayOfWeekNumber
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 57212658-99d6-4bdd-b650-9d084b95e208
+		summarizeBy: none
+		sourceColumn: DayOfWeekNumber
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Day of the week name in English (Monday–Sunday). Sorted by DayOfWeekNumber (Monday = 1).
+	column DayName
+		dataType: string
+		lineageTag: c59c6114-141a-42f3-88ee-0d30f9fb9278
+		summarizeBy: none
+		sourceColumn: DayName
+		sortByColumn: DayOfWeekNumber
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	/// True if the date is a Saturday or Sunday.
+	column IsWeekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 8049958b-bbba-43ba-9609-616e7c053cfd
+		summarizeBy: none
+		sourceColumn: IsWeekend
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimDate = m
+		mode: dual
+		queryGroup: '02 - Dimension Tables'
+		source =
+				let
+					Source = Sql.Database(pServer, pDatabase),
+					DimDate = Source{[Schema="BI",Item="DimDate"]}[Data]
+				in
+					DimDate
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

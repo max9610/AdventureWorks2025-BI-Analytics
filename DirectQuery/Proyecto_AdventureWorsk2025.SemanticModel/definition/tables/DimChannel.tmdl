@@ -1,0 +1,50 @@
+/// Sales channel dimension generated in Power Query with two rows: Online (OnlineOrderFlag = true) and Offline (false). Related to FactSales by OnlineOrderFlag.
+table DimChannel
+	lineageTag: adbc777a-0d1f-463a-ad37-11ca34b9d7e1
+
+	column OnlineOrderFlag
+		dataType: boolean
+		isHidden
+		isKey
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		isAvailableInMdx: false
+		lineageTag: 544db666-4440-4b23-ae4d-2fa4a48e21a3
+		summarizeBy: none
+		sourceColumn: OnlineOrderFlag
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Sales channel name: Online or Offline. Derived from OnlineOrderFlag (true = Online, false = Offline).
+	column ChannelName
+		dataType: string
+		lineageTag: 20b93073-6c0b-46cd-8d3f-2091c520ad1d
+		summarizeBy: none
+		sourceColumn: ChannelName
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimChannel = m
+		mode: import
+		queryGroup: '02 - Dimension Tables'
+		source = ```
+				let 
+				    //Crear Tabla de canales de venta
+				    Source=#table(
+				        type table [
+				            OnlineOrderFlag = logical,
+				            ChannelName=text
+				        ],
+				        {
+				            {true,"Online"},
+				            {false,"Offline"}
+				        }
+				    )
+				in Source
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

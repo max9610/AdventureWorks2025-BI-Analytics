@@ -1,0 +1,51 @@
+expression pServer = "localhost" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 43aacb91-5189-43f9-8acd-fa939fe81f7f
+	queryGroup: '03 - Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression pDatabase = "AdventureWorks2025" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 1d07aaca-0068-4dee-baec-e1ed0f7beba1
+	queryGroup: '03 - Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression Test_QueryFolding =
+		let
+		    // Conexión mediante parámetros dinámicos
+		    Source = Sql.Database(pServer, pDatabase),
+		
+		    // Selecciona la vista FactSales del esquema BI
+		    FactSales = Source{
+		        [Schema="BI", Item="FactSales"]
+		    }[Data],
+		    #"Filtered Rows"=Table.SelectRows(
+		        FactSales,
+		        each[OrderQty]>=5
+		        and [OrderDate]>=#date(2024,1,1)
+		    ),
+		    #"Sorted Rows"=Table.Sort(
+		        #"Filtered Rows",
+		        {{"NetSales",Order.Descending}}
+		    ),
+		    #"Added Column"=Table.AddColumn(
+		        #"Sorted Rows",
+		        "SalesWithTax",
+		        each[NetSales]*1.16,
+		        type number
+		    )
+		
+		// Devuelve los datos de la vista seleccionada
+		in
+		    #"Added Column"
+	lineageTag: 3c36b036-c84b-4043-9a35-903af7c806c3
+	queryGroup: '04 - Learning & Testing'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,98 @@
+/// Customer dimension (SQL Server source, BI.DimCustomer): one row per customer, of type Individual or Store. Related to FactSales by CustomerID.
+table DimCustomer
+	lineageTag: e4c7bb1f-54f0-4b55-9c95-85ca83d105d7
+
+	column CustomerID
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 7fab5ca4-30cb-43a2-a220-6820bc76bbf9
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Customer account number in 'AW' + 8 digits format; equivalent to 'AW' followed by the CustomerID left-padded with zeros.
+	column AccountNumber
+		dataType: string
+		lineageTag: d6caad0c-16d1-49f5-b3a9-f81396fe24ea
+		summarizeBy: none
+		sourceColumn: AccountNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column PersonID
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 510267ad-fe9d-4a28-8e3a-c83a173dffd9
+		summarizeBy: none
+		sourceColumn: PersonID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column StoreID
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 494387b4-52b1-4a9a-8592-dfb7660823ca
+		summarizeBy: none
+		sourceColumn: StoreID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column TerritoryID
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 9323c38f-4b00-4061-9795-ea1bebd2f6ea
+		summarizeBy: none
+		sourceColumn: TerritoryID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Customer type: Individual (18,484 customers) or Store (1,336 customers).
+	column CustomerType
+		dataType: string
+		lineageTag: cc9a07fd-f688-426a-8c0f-2a867eeff7dc
+		summarizeBy: none
+		sourceColumn: CustomerType
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Customer name: store name for Store customers and person name for Individual customers. Not unique.
+	column CustomerName
+		dataType: string
+		lineageTag: ef282d3f-7ead-438f-82d5-5d983ff91bc6
+		summarizeBy: none
+		sourceColumn: CustomerName
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimCustomer = m
+		mode: dual
+		queryGroup: '02 - Dimension Tables'
+		source =
+				let
+				    Source = Sql.Database(pServer, pDatabase),
+				    BI_DimCustomer = Source{[Schema="BI",Item="DimCustomer"]}[Data]
+				in
+				    BI_DimCustomer
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
